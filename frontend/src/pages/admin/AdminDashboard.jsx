@@ -164,9 +164,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('financeLoans', 'Finance / Loans')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('financeLoanDesc', 'Create, approve, and service Daily, Weekly, Monthly, and Prime Interest-Only loan instruments.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
@@ -198,9 +195,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('securityAuditLogs', 'Security Audit Logs')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('auditLogDesc', 'Review immutable operator credentials, dual-key signing, and agent security activities.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
@@ -230,9 +224,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('customersDebtorProfiles', 'Customers & Debtor Profiles')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('customersDesc', 'Manage institutional counterparties, credit rating metrics, collateral, and KYC dossiers.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
@@ -264,9 +255,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('recoveryAgents', 'Recovery Agents')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('agentsDesc', 'Manage field recovery personnel credentials, operational status, and compliance licenses.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
@@ -298,9 +286,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('collectionCategories', 'Collection Categories')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('categoriesDesc', 'Configure dynamic recovery tranches, delinquency groupings, and automated interest tiers.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
@@ -330,9 +315,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('agentAssignment', 'Agent Assignment')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('assignmentDesc', 'Dynamic distribution of collection categories and high-risk debtor accounts across recovery specialists.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
@@ -362,9 +344,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('collectionsIntake', 'Collections & Intake')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('collectionsDesc', 'Monitor incoming cash infusions, electronic wire clearances, and automated bank reconciliation events.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
@@ -396,9 +375,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('pendingOverdue', 'Pending / Overdue')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('pendingDesc', 'Surveil pending deadlines and overdue repayments with automated cure notice generation.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
@@ -430,9 +406,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('reportsTelemetry', 'Reports & Telemetry')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('reportsDesc', 'Aggregate balance sheet health, recovery efficiency curves, and compliance reporting packs.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
@@ -462,9 +435,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('settingsGovernance', 'Settings & Governance')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('settingsDesc', 'Configure system-wide recovery thresholds, custom interest schedules, legal jurisdictions, and API keys.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
@@ -494,9 +464,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('agentSettlement', 'Agent Settlement')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('settlementDesc', 'Orchestrate agent commission disbursement, recovery bonus reconciliation, and escrow remittance.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
@@ -526,9 +493,6 @@ function AdminDashboard() {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold text-[#1A0A3B]">{t('quantumKeyExchange', 'Quantum Key Exchange')}</h2>
-              <p className="text-sm text-[#4A3870]">
-                {t('quantumDesc', 'Zero-knowledge cryptographic handshake running between Zurich and New York ledger vaults.')}
-              </p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-purple-200">
