@@ -15,8 +15,15 @@ import {
   getInstallmentAmount
 } from '../utils/loanSummary'
 
-const INTERACTIVE_SELECTOR =
-  'button, a, input, select, textarea, label, [contenteditable="true"]'
+const LOAN_SUMMARY_TRIGGER_SELECTOR =
+  '[data-loan-summary-trigger="true"]'
+
+const ALLOWED_LOAN_LIST_VALUES = new Set([
+  'daily',
+  'weekly',
+  'monthly',
+  'interest_only'
+])
 
 const DATE_LOCALE_BY_LANGUAGE = {
   en: 'en-IN',
@@ -48,6 +55,7 @@ function formatDate(value, language) {
 export default function LoanSummaryOverlay() {
   const { t, i18n } = useTranslation()
   const closeButtonRef = useRef(null)
+  const triggerRef = useRef(null)
 
   const [financeId, setFinanceId] = useState(null)
   const [finance, setFinance] = useState(null)
@@ -61,15 +69,23 @@ export default function LoanSummaryOverlay() {
     function handleClick(event) {
       if (event.defaultPrevented) return
       if (!(event.target instanceof Element)) return
-      if (event.target.closest(INTERACTIVE_SELECTOR)) return
 
-      const row = event.target.closest('[data-finance-id]')
+      const trigger = event.target.closest(
+        LOAN_SUMMARY_TRIGGER_SELECTOR
+      )
+      if (!trigger) return
+
+      const row = trigger.closest('[data-finance-id]')
       if (!row) return
+
+      const list = row.getAttribute('data-loan-list')
+      if (!ALLOWED_LOAN_LIST_VALUES.has(list)) return
 
       const id = row.getAttribute('data-finance-id')
       if (!id) return
 
       event.preventDefault()
+      triggerRef.current = trigger
       setFinanceId(id)
     }
 
@@ -161,6 +177,7 @@ export default function LoanSummaryOverlay() {
   useEffect(() => {
     if (!financeId) return undefined
 
+    const trigger = triggerRef.current
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
@@ -174,6 +191,8 @@ export default function LoanSummaryOverlay() {
     return () => {
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', handleKeyDown)
+
+      if (trigger?.isConnected) trigger.focus()
     }
   }, [financeId])
 

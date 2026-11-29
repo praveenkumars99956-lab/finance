@@ -77,14 +77,20 @@ vi.mock('react-i18next', () => {
   }
 })
 
-function LoanRow() {
+function LoanRow({ list = 'daily', withTrigger = true }) {
+  const triggerProps = withTrigger
+    ? { 'data-loan-summary-trigger': 'true' }
+    : {}
+
   return (
     <table>
       <tbody>
-        <tr data-finance-id="fin-1">
+        <tr data-finance-id="fin-1" data-loan-list={list}>
           <td>Ravi Kumar - Daily Loan line</td>
           <td>
-            <button type="button">Edit</button>
+            <button type="button" {...triggerProps}>
+              Edit
+            </button>
           </td>
         </tr>
       </tbody>
@@ -97,7 +103,7 @@ describe('LoanSummaryOverlay', () => {
     document.body.style.overflow = ''
   })
 
-  it('opens the full loan snapshot when a loan line is clicked', async () => {
+  it('stays hidden and ignores generic loan line clicks', () => {
     render(
       <>
         <LoanRow />
@@ -105,11 +111,29 @@ describe('LoanSummaryOverlay', () => {
       </>
     )
 
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
     fireEvent.click(screen.getByText(/daily loan line/i))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('opens the full snapshot from a scoped Edit action and restores focus', async () => {
+    render(
+      <>
+        <LoanRow />
+        <LoanSummaryOverlay />
+      </>
+    )
+
+    const editButton = screen.getByRole('button', { name: 'Edit' })
+    editButton.focus()
+    fireEvent.click(editButton)
 
     const dialog = await screen.findByRole('dialog', { name: /loanSummary/i })
     const summary = within(dialog)
 
+    expect(summary.getByRole('button', { name: 'Close' })).toHaveFocus()
     expect(summary.getByText(/Ravi Kumar/)).toBeInTheDocument()
     expect(summary.getByText('₹1,000.00')).toBeInTheDocument()
     expect(summary.getByText('₹110.00')).toBeInTheDocument()
@@ -117,26 +141,40 @@ describe('LoanSummaryOverlay', () => {
     expect(summary.getByText('EMI / Installment')).toBeInTheDocument()
     expect(summary.getByText('paymentHistory')).toBeInTheDocument()
     expect(summary.getByText('01 Jan 2026')).toBeInTheDocument()
+    expect(document.body.style.overflow).toBe('hidden')
 
     fireEvent.keyDown(document, { key: 'Escape' })
+
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
+    expect(editButton).toHaveFocus()
     expect(document.body.style.overflow).toBe('')
   })
 
-  it('leaves existing row buttons untouched', async () => {
+  it('does not open when the Edit button is not a summary trigger', () => {
     render(
       <>
-        <LoanRow />
+        <LoanRow withTrigger={false} />
         <LoanSummaryOverlay />
       </>
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
 
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('does not open for a row outside the four supported loan lists', () => {
+    render(
+      <>
+        <LoanRow list="collections" />
+        <LoanSummaryOverlay />
+      </>
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

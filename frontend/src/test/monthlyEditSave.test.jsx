@@ -653,12 +653,6 @@ describe('Monthly live list edit', () => {
       { target: { value: '0' } }
     )
 
-    await waitFor(() => {
-      expect(
-        screen.getAllByText('₹600.00').length
-      ).toBeGreaterThan(0)
-    })
-
     fireEvent.click(
       screen.getByRole('button', { name: 'Save Monthly Finance' })
     )

@@ -1703,105 +1703,6 @@ function Daily() {
 
       </div>
 
-      {/* =================================
-          LOAN SUMMARY — ALWAYS VISIBLE
-      ================================= */}
-
-      <div className="daily-loan-summary">
-
-        <h2>
-          {t(
-            'loanSummary',
-            'Loan Summary'
-          )}
-        </h2>
-
-        <div className="daily-summary-grid">
-
-          <div>
-            <span>
-              {t(
-                'principal',
-                'Principal'
-              )}
-            </span>
-
-            <strong>
-              ₹{formatMoney(
-                principal
-              )}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'interest',
-                'Interest'
-              )}
-            </span>
-
-            <strong>
-              ₹{formatMoney(
-                interestAmount
-              )}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'totalRepayment',
-                'Total Repayment'
-              )}
-            </span>
-
-            <strong>
-              ₹{formatMoney(
-                totalAmount
-              )}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'dailyCollection',
-                'Daily Collection'
-              )}
-            </span>
-
-            <strong>
-              ₹{formatMoney(
-                dailyAmount
-              )}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'collectionCategory',
-                'Collection Category'
-              )}
-            </span>
-
-            <strong>
-              {
-                selectedCategory
-                  ?.category_name ||
-                t(
-                  'notSelected',
-                  'Not Selected'
-                )
-              }
-            </strong>
-          </div>
-
-        </div>
-
-      </div>
-
       {/* FORM */}
 
       {showForm && (
@@ -2562,7 +2463,11 @@ function Daily() {
                       loanDays(loan)
 
                     return (
-                      <tr key={loan.id} data-finance-id={loan.id}>
+                      <tr
+                        key={loan.id}
+                        data-finance-id={loan.id}
+                        data-loan-list="daily"
+                      >
 
                         <td>
                           {loan.finance_id ||
@@ -2658,6 +2563,7 @@ function Daily() {
                           <button
                             type="button"
                             className="daily-list-edit-button"
+                            data-loan-summary-trigger="true"
                             onClick={() =>
                               editDailyLoan(
                                 loan

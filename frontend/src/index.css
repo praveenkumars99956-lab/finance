@@ -8917,7 +8917,8 @@ table {
 }
 
 /* ==========================================================================
-   Shared loan summary overlay — opened by clicking a loan line on any page.
+   Shared loan summary overlay — opened by the Edit action on supported loan
+   list rows (Daily, Weekly, Monthly, Interest Only).
    ========================================================================== */
 
 .loan-summary-overlay {

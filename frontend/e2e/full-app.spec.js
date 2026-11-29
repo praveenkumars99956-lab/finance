@@ -373,13 +373,18 @@ test.describe('full app sweep - admin', () => {
     })
   })
 
-  test('clicking a live loan line opens the full loan summary', async () => {
+  test('editing a live loan line opens the full loan summary', async () => {
     await page.goto('/daily')
 
     const row = page.locator('tr[data-finance-id]').first()
     test.skip((await row.count()) === 0, 'No loan rows were available in the live list.')
 
     await row.locator('td').first().click()
+    await expect(page.getByRole('dialog', { name: /loan summary/i })).toHaveCount(0)
+
+    const editButton = row.getByRole('button', { name: 'Edit' })
+    await editButton.focus()
+    await page.keyboard.press('Enter')
 
     const dialog = page.getByRole('dialog', { name: /loan summary/i })
     await expect(dialog).toBeVisible()
@@ -388,6 +393,7 @@ test.describe('full app sweep - admin', () => {
 
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
+    await expect(editButton).toBeFocused()
   })
 
   test('live loan lists expose edit and delete actions', async () => {

@@ -1447,11 +1447,6 @@ function InterestOnly() {
   // DERIVED VALUES
   // =========================================
 
-  const summaryTotal = (
-    Number(principal || 0) +
-    Number(interestAmount || 0)
-  ).toFixed(2)
-
   const selectedCategoryName =
     interestOnlyCategory?.category_name ||
     t('notSelected', 'Not Selected')
@@ -1545,107 +1540,6 @@ function InterestOnly() {
           <span className="material-symbols-outlined text-[18px]">add</span>
           <span>{t('addInterestOnlyFinance', 'Add Interest-Only Finance')}</span>
         </button>
-
-      </div>
-
-      {/* =====================================
-          LOAN SUMMARY — ALWAYS VISIBLE
-          ===================================== */}
-
-      <div className="daily-loan-summary">
-
-        <h2>
-          {t('loanSummary', 'Loan Summary')}
-        </h2>
-
-        <div className="daily-summary-grid">
-
-          <div>
-            <span>
-              {t('principal', 'Principal')}
-            </span>
-
-            <strong>
-              ₹{formatMoney(principal)}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t('interestRate', 'Interest Rate')}
-            </span>
-
-            <strong>
-              {Number(interestRate || 0)}%
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t('interestPer30Days', 'Interest per 30 days')}
-            </span>
-
-            <strong>
-              ₹{formatMoney(interestAmount)}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t('totalRepayment', 'Total Repayment')}
-            </span>
-
-            <strong>
-              ₹{formatMoney(summaryTotal)}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'principalDueAtPayoff',
-                'Principal Due At Payoff'
-              )}
-            </span>
-
-            <strong>
-              ₹{formatMoney(principal)}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t('startDate', 'Start Date')}
-            </span>
-
-            <strong>
-              {startDate || '-'}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t('nextInterestDue', 'Next Interest Due')}
-            </span>
-
-            <strong>
-              {startDate
-                ? add30Days(startDate)
-                : '-'}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t('collectionCategory', 'Collection Category')}
-            </span>
-
-            <strong>
-              {selectedCategoryName}
-            </strong>
-          </div>
-
-        </div>
 
       </div>
 
@@ -2247,7 +2141,11 @@ function InterestOnly() {
               <tbody>
                 {filteredInterestOnlyLoans.map(
                   (loan) => (
-                    <tr key={loan.id} data-finance-id={loan.id}>
+                    <tr
+                      key={loan.id}
+                      data-finance-id={loan.id}
+                      data-loan-list="interest_only"
+                    >
 
                       <td>
                         {loan.finance_id ||
@@ -2320,6 +2218,7 @@ function InterestOnly() {
                         <button
                           type="button"
                           className="loan-list-edit-button"
+                          data-loan-summary-trigger="true"
                           onClick={() =>
                             editInterestOnly(
                               loan

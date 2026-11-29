@@ -609,12 +609,6 @@ function Monthly() {
   const [totalRepayment, setTotalRepayment] =
     useState(0)
 
-  const [remainingAmount, setRemainingAmount] =
-    useState(0)
-
-  const [monthlyAmount, setMonthlyAmount] =
-    useState(0)
-
   const [endingDate, setEndingDate] =
     useState('')
 
@@ -903,9 +897,6 @@ function Monthly() {
     const rate =
       Number(interestRate || 0)
 
-    const paid =
-      Number(alreadyPaid || 0)
-
     const months =
       Number(numberOfMonths || 0)
 
@@ -942,34 +933,6 @@ function Monthly() {
         ).toFixed(2)
       )
 
-    // =========================================
-    // REMAINING
-    // =========================================
-
-    const remaining =
-      Math.max(
-        0,
-        Number(
-          (
-            total - paid
-          ).toFixed(2)
-        )
-      )
-
-    // =========================================
-    // MONTHLY PAYMENT
-    // =========================================
-
-    const monthly =
-      months > 0
-        ? Number(
-            (
-              remaining /
-              months
-            ).toFixed(2)
-          )
-        : 0
-
     if (isEditLoad) {
       // Keep the stored interest/rate from the loaded loan. The flag is
       // consumed so later user edits recalculate as usual.
@@ -982,14 +945,6 @@ function Monthly() {
 
     setTotalRepayment(
       total
-    )
-
-    setRemainingAmount(
-      remaining
-    )
-
-    setMonthlyAmount(
-      monthly
     )
 
     // =========================================
@@ -1069,7 +1024,6 @@ function Monthly() {
     principal,
     interestRate,
     interestAmount,
-    alreadyPaid,
     numberOfMonths,
     startDate,
     editLoadVersion
@@ -2453,179 +2407,6 @@ function Monthly() {
       </div>
 
       {/* =====================================
-          LOAN SUMMARY — ALWAYS VISIBLE
-      ====================================== */}
-
-      <div className="daily-loan-summary">
-
-        <h2>
-          {t(
-            'loanSummary',
-            'Loan Summary'
-          )}
-        </h2>
-
-        <div className="daily-summary-grid">
-
-          <div>
-            <span>
-              {t(
-                'principal',
-                'Principal'
-              )}
-            </span>
-
-            <strong>
-              ₹{formatMoney(principal)}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'interest',
-                'Interest'
-              )}
-            </span>
-
-            <strong>
-              ₹{formatMoney(interestAmount)}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'totalRepayment',
-                'Total Repayment'
-              )}
-            </span>
-
-            <strong>
-              ₹{formatMoney(totalRepayment)}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'alreadyPaid',
-                'Already Paid'
-              )}
-            </span>
-
-            <strong>
-              ₹{formatMoney(alreadyPaid)}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'remainingAmount',
-                'Remaining Amount'
-              )}
-            </span>
-
-            <strong>
-              ₹{formatMoney(remainingAmount)}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'monthlyAmount',
-                'Monthly Amount'
-              )}
-            </span>
-
-            <strong>
-              ₹{formatMoney(monthlyAmount)}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'numberOfMonths',
-                'Number of Months'
-              )}
-            </span>
-
-            <strong>
-              {numberOfMonths || 0}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'collectionMonth',
-                'Collection Month'
-              )}
-            </span>
-
-            <strong>
-              {collectionMonth
-                ? getTranslatedMonth(
-                    collectionMonth
-                  )
-                : t(
-                    'notSelected',
-                    'Not Selected'
-                  )}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'startDate',
-                'Start Date'
-              )}
-            </span>
-
-            <strong>
-              {startDate || '-'}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'endingDate',
-                'Ending Date'
-              )}
-            </span>
-
-            <strong>
-              {endingDate || '-'}
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(
-                'collectionCategory',
-                'Collection Category'
-              )}
-            </span>
-
-            <strong>
-              {selectedCategory?.category_name ||
-                t(
-                  'notSelected',
-                  'Not Selected'
-                )}
-            </strong>
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* =====================================
           FORM
       ====================================== */}
 
@@ -3518,7 +3299,11 @@ function Monthly() {
                       loanMonths(loan)
 
                     return (
-                      <tr key={loan.id} data-finance-id={loan.id}>
+                      <tr
+                        key={loan.id}
+                        data-finance-id={loan.id}
+                        data-loan-list="monthly"
+                      >
 
                         <td>
                           {loan.finance_id ||
@@ -3620,6 +3405,7 @@ function Monthly() {
                           <button
                             type="button"
                             className="loan-list-edit-button"
+                            data-loan-summary-trigger="true"
                             onClick={() =>
                               editMonthlyLoan(
                                 loan

@@ -184,8 +184,6 @@ function Weekly() {
   const loadedLoanValuesRef = useRef(null)
 
   const [totalAmount, setTotalAmount] = useState(0)
-  const [remainingAmount, setRemainingAmount] = useState(0)
-  const [weeklyAmount, setWeeklyAmount] = useState(0)
   const [endingDate, setEndingDate] = useState('')
 
   // =========================================
@@ -437,8 +435,6 @@ function Weekly() {
     setInterestAmount(0)
     interestAmountEdited.current = false
     setTotalAmount(0)
-    setRemainingAmount(0)
-    setWeeklyAmount(0)
     setEndingDate('')
     setNumberOfWeeks('')
     setStartDate('')
@@ -847,15 +843,12 @@ function Weekly() {
       Interest        = ₹5,000
       Total Repayment = ₹50,000
       Already Paid    = ₹5,000
-      Remaining       = ₹50,000
 
       Already Paid and Interest do NOT
-      reduce or increase Total Repayment
-      or Remaining.
+      reduce or increase Total Repayment.
     */
 
     const total = p
-    const remaining = p
 
     if (!isLoanLoadUpdate) {
       if (interestAmountEdited.current) {
@@ -873,19 +866,6 @@ function Weekly() {
     }
 
     setTotalAmount(total)
-    setRemainingAmount(remaining)
-
-    // =========================================
-    // WEEKLY AMOUNT
-    // =========================================
-
-    if (weeks > 0) {
-      setWeeklyAmount(
-        Number((remaining / weeks).toFixed(2))
-      )
-    } else {
-      setWeeklyAmount(0)
-    }
 
     // =========================================
     // ENDING DATE
@@ -1870,71 +1850,6 @@ function Weekly() {
       </div>
 
       {/* =====================================
-          LOAN SUMMARY — ALWAYS VISIBLE
-      ====================================== */}
-
-      <div className="daily-loan-summary">
-        <h2>
-          {t('loanSummary', 'Loan Summary')}
-        </h2>
-
-        <div className="daily-summary-grid">
-          <div>
-            <span>{t('principal', 'Principal')}</span>
-            <strong>₹{formatMoney(principal)}</strong>
-          </div>
-
-          <div>
-            <span>{t('interest', 'Interest')}</span>
-            <strong>₹{formatMoney(interestAmount)}</strong>
-          </div>
-
-          <div>
-            <span>{t('totalRepayment', 'Total Repayment')}</span>
-            <strong>₹{formatMoney(totalAmount)}</strong>
-          </div>
-
-          <div>
-            <span>{t('alreadyPaid', 'Already Paid')}</span>
-            <strong>₹{formatMoney(alreadyPaid)}</strong>
-          </div>
-
-          <div>
-            <span>{t('remainingAmount', 'Remaining Amount')}</span>
-            <strong>₹{formatMoney(remainingAmount)}</strong>
-          </div>
-
-          <div>
-            <span>{t('weeklyAmount', 'Weekly Amount')}</span>
-            <strong>₹{formatMoney(weeklyAmount)}</strong>
-          </div>
-
-          <div>
-            <span>{t('startDate', 'Start Date')}</span>
-            <strong>{startDate || '-'}</strong>
-          </div>
-
-          <div>
-            <span>{t('numberOfWeeks', 'Number of Weeks')}</span>
-            <strong>{numberOfWeeks || 0}</strong>
-          </div>
-
-          <div>
-            <span>{t('endingDate', 'Ending Date')}</span>
-            <strong>{endingDate || '-'}</strong>
-          </div>
-
-          <div>
-            <span>{t('collectionCategory', 'Collection Category')}</span>
-            <strong>
-              {selectedCategory?.category_name ||
-                t('notSelected', 'Not Selected')}
-            </strong>
-          </div>
-        </div>
-      </div>
-
-      {/* =====================================
           FORM
       ====================================== */}
 
@@ -2519,7 +2434,11 @@ function Weekly() {
                   const weeks = loanWeeks(loan)
 
                   return (
-                    <tr key={loan.id} data-finance-id={loan.id}>
+                    <tr
+                      key={loan.id}
+                      data-finance-id={loan.id}
+                      data-loan-list="weekly"
+                    >
                       <td>{loan.finance_id || `#${loan.id}`}</td>
 
                       <td>
@@ -2590,6 +2509,7 @@ function Weekly() {
                         <button
                           type="button"
                           className="loan-list-edit-button"
+                          data-loan-summary-trigger="true"
                           onClick={() =>
                             editWeeklyLoan(loan)
                           }
