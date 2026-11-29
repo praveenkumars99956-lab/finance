@@ -4608,6 +4608,26 @@ table {
   opacity: 0.6;
 }
 
+.table-delete-button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #d92d20;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #b42318;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.table-delete-button:hover {
+  background: #fef3f2;
+}
+
+.table-delete-button:focus-visible {
+  outline: 3px solid rgba(217, 45, 32, 0.25);
+  outline-offset: 2px;
+}
+
 .loan-completed-message {
   padding: 20px;
   background: #ecf9f2;

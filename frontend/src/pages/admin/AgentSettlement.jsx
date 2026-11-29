@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
+import { deleteAgentSettlement } from '../../services/agentSettlementDelete'
 import { filterAssignedFinance } from '../../services/agentAssignments'
 import SelectMenu from '../../components/SelectMenu'
 
@@ -679,6 +680,26 @@ function AgentSettlement() {
   }
 
   // =========================================
+  // DELETE SETTLEMENT
+  // =========================================
+
+  const deleteSettlement = async (settlement) => {
+    await deleteAgentSettlement({
+      settlement,
+      t,
+      notify,
+      onDeleted: async () => {
+        await Promise.all([
+          loadSettlements(),
+          selectedAgent
+            ? loadAgentTotals(selectedAgent)
+            : Promise.resolve()
+        ])
+      }
+    })
+  }
+
+  // =========================================
   // LOADING
   // =========================================
 
@@ -1156,6 +1177,10 @@ function AgentSettlement() {
                     {t('status')}
                   </th>
 
+                  <th style={thStyle}>
+                    {t('actions')}
+                  </th>
+
                 </tr>
 
               </thead>
@@ -1236,6 +1261,22 @@ function AgentSettlement() {
                         {
                           t(settlement.status)
                         }
+
+                      </td>
+
+                      <td style={tdStyle}>
+
+                        <button
+                          type="button"
+                          className="table-delete-button"
+                          onClick={() =>
+                            deleteSettlement(
+                              settlement
+                            )
+                          }
+                        >
+                          {t('delete')}
+                        </button>
 
                       </td>
 

@@ -1381,7 +1381,8 @@ function Agents() {
 
                             <button
                               type="button"
-                              className="back-button"
+                              className="table-delete-button"
+                              aria-label={t('delete')}
                               onClick={() =>
                                 deleteAgent(
                                   agent
@@ -1389,11 +1390,7 @@ function Agents() {
                               }
                             >
 
-                              {
-                                agent.auth_user_id
-                                  ? t('deactivate')
-                                  : t('delete')
-                              }
+                              {t('delete')}
 
                             </button>
 

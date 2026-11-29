@@ -420,6 +420,18 @@ test.describe('full app sweep - admin', () => {
     test.skip(checkedRows === 0, 'No loan rows were available in the live lists.')
   })
 
+  for (const route of ['/agents', '/assignments', '/settlements']) {
+    test(`admin ${route} exposes a delete action`, async () => {
+      await page.goto(route)
+
+      const deleteButton = page.getByRole('button', { name: 'Delete' }).first()
+      test.skip((await deleteButton.count()) === 0, `No rows were available on ${route}.`)
+
+      await expect(deleteButton).toBeVisible()
+      await expect(deleteButton).toHaveClass(/table-delete-button/)
+    })
+  }
+
   test('cancelling loan delete keeps the row', async () => {
     await page.goto('/daily')
     await expect(page.locator('table.daily-list-table')).toBeVisible({
