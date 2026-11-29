@@ -118,8 +118,6 @@ async function stubSupabase(page) {
           }
         }
       ]
-    } else if (url.includes('/app_settings')) {
-      body = [{ require_gps: true, require_collection_proof: true }]
     }
 
     const accept = route.request().headers()['accept'] || ''
@@ -178,8 +176,8 @@ test('record collection form fits a phone screen', async ({
       calendar: box(calendar),
       amount: box(document.querySelector('.agent-collection-amount-input')),
       status: box(document.querySelector('.agent-collection-status-card')),
-      gps: box(document.querySelector('.agent-collection-gps-button')),
-      proof: box(document.querySelector('.agent-collection-proof-input')),
+      gpsPresent: Boolean(document.querySelector('.agent-collection-gps-button')),
+      proofPresent: Boolean(document.querySelector('.agent-collection-proof-input')),
       submit: box(document.querySelector('.agent-collection-submit')),
       dayButtons: calendar
         ? Array.from(calendar.querySelectorAll('button'))
@@ -192,12 +190,13 @@ test('record collection form fits a phone screen', async ({
   expect(geometry.pageOverflow).toBeLessThanOrEqual(1)
   expect(geometry.dayButtons).toHaveLength(31)
 
+  expect(geometry.gpsPresent, 'GPS capture must not appear on collection').toBe(false)
+  expect(geometry.proofPresent, 'photo upload must not appear on collection').toBe(false)
+
   for (const key of [
     'calendar',
     'amount',
     'status',
-    'gps',
-    'proof',
     'submit'
   ]) {
     expect(geometry[key], `${key} control is missing`).not.toBeNull()

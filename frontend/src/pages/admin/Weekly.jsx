@@ -18,6 +18,10 @@ import {
 import CustomerAutocomplete, {
   getTrimmedCustomerName
 } from '../../components/CustomerAutocomplete'
+import {
+  LoanCreationEvidence,
+  useLoanCreationEvidence
+} from '../../components/LoanCreationEvidence'
 
 // Older projects do not have the finance_has_posted_payments RPC. Keep the
 // form usable there without weakening the payment lock: combine any ledger row
@@ -104,6 +108,7 @@ async function rebuildWeeklySchedule(recordId, isEditing) {
 function Weekly() {
   const { t, i18n } = useTranslation()
   const { showToast } = useToast()
+  const creationEvidence = useLoanCreationEvidence()
 
   const navigate = useNavigate()
   const location = useLocation()
@@ -987,6 +992,14 @@ function Weekly() {
     const submittedOriginalPaid =
       originalAlreadyPaidRef.current
 
+    if (
+      !submittedEditRecordId &&
+      !creationEvidence.validate()
+    ) {
+      showToast(creationEvidence.message, 'error')
+      return
+    }
+
     const p = Number(principal)
     const rate = Number(interestRate)
     const paid = Number(alreadyPaid || 0)
@@ -1669,6 +1682,18 @@ function Weekly() {
         )
 
         return
+      }
+
+      if (!isEditing) {
+        const evidenceResult =
+          await creationEvidence.save(
+            financeRecord.id,
+            user.id
+          )
+
+        if (evidenceResult.error) {
+          showToast(evidenceResult.error.message, 'error')
+        }
       }
 
       // =========================================
@@ -2362,6 +2387,13 @@ function Weekly() {
           </p>
 
         </div>
+
+        {!editingFinanceId && (
+          <LoanCreationEvidence
+            evidence={creationEvidence}
+            disabled={saving}
+          />
+        )}
 
         {/* =================================
             SAVE / CANCEL

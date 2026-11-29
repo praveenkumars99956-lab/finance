@@ -12,6 +12,10 @@ import CustomerAutocomplete, {
   getTrimmedCustomerName
 } from '../../components/CustomerAutocomplete'
 import { getInterestOnlyLoanCategory } from '../../services/collectionCategories'
+import {
+  LoanCreationEvidence,
+  useLoanCreationEvidence
+} from '../../components/LoanCreationEvidence'
 import { generateCustomerId } from '../../utils/customerId'
 import { useMobileFormReveal } from '../../hooks/useMobileFormReveal'
 import { isValidPhone, normalizePhone } from '../../utils/phone'
@@ -24,6 +28,7 @@ function InterestOnly() {
   const navigate = useNavigate()
   const location = useLocation()
   const { t } = useTranslation()
+  const creationEvidence = useLoanCreationEvidence()
 
   // =========================================
   // CUSTOMER
@@ -835,6 +840,14 @@ function InterestOnly() {
 
     const isEditing = isEditingLoan
 
+    if (
+      !isEditing &&
+      !creationEvidence.validate()
+    ) {
+      notify(creationEvidence.message)
+      return
+    }
+
     const p =
       Number(principal)
 
@@ -1294,6 +1307,21 @@ function InterestOnly() {
         )
 
         return
+      }
+
+      if (!isEditing) {
+        const evidenceResult =
+          await creationEvidence.save(
+            financeRecord.id,
+            user.id
+          )
+
+        if (evidenceResult.error) {
+          notify(
+            evidenceResult.error.message,
+            'error'
+          )
+        }
       }
 
       if (isEditing) {
@@ -2004,6 +2032,13 @@ function InterestOnly() {
             </div>
 
           </div>
+        )}
+
+        {!isEditingLoan && (
+          <LoanCreationEvidence
+            evidence={creationEvidence}
+            disabled={saving}
+          />
         )}
 
         {/* ===================================

@@ -21,11 +21,16 @@ import SelectMenu from '../../components/SelectMenu'
 import CustomerAutocomplete, {
   getTrimmedCustomerName
 } from '../../components/CustomerAutocomplete'
+import {
+  LoanCreationEvidence,
+  useLoanCreationEvidence
+} from '../../components/LoanCreationEvidence'
 
 function Daily() {
   const navigate = useNavigate()
   const location = useLocation()
   const { t, i18n } = useTranslation()
+  const creationEvidence = useLoanCreationEvidence()
 
   // =========================================
   // CUSTOMER
@@ -926,6 +931,14 @@ function Daily() {
     async (e) => {
       e.preventDefault()
 
+      if (
+        !editingFinanceId &&
+        !creationEvidence.validate()
+      ) {
+        notify(creationEvidence.message)
+        return
+      }
+
       // =====================================
       // CUSTOMER VALIDATION
       // =====================================
@@ -1339,6 +1352,21 @@ function Daily() {
 
           financeRecord = result.data
           saveError = result.error
+        }
+
+        if (!isEditing && financeRecord?.id) {
+          const evidenceResult =
+            await creationEvidence.save(
+              financeRecord.id,
+              user.id
+            )
+
+          if (evidenceResult.error) {
+            notify(
+              evidenceResult.error.message,
+              'error'
+            )
+          }
         }
 
         // =====================================
@@ -2296,6 +2324,13 @@ function Daily() {
           </div>
 
         </div>
+
+        {!editingFinanceId && (
+          <LoanCreationEvidence
+            evidence={creationEvidence}
+            disabled={saving}
+          />
+        )}
 
         {/* =================================
             SAVE

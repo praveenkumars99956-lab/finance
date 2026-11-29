@@ -20,13 +20,13 @@ import {
   Sparkles
 } from 'lucide-react'
 import { supabase } from '../../services/supabase'
-import { useCollectionEvidence, EvidenceCapture, EvidenceHistory } from '../../components/CollectionEvidence'
+import { recordAdminCollectionPayment } from '../../services/adminCollectionPayment'
+import { EvidenceHistory } from '../../components/CollectionEvidence'
 
 function WeeklyManage() {
   const navigate = useNavigate()
   const { financeId } = useParams()
   const { t, i18n } = useTranslation()
-  const evidence = useCollectionEvidence(financeId)
 
   const [finance, setFinance] = useState(null)
   const [customer, setCustomer] = useState(null)
@@ -193,7 +193,7 @@ function WeeklyManage() {
     setSaving(true)
 
     // SAFE DATABASE TRANSACTION
-    const { error, warning } = await evidence.recordPayment(
+    const { error, warning } = await recordAdminCollectionPayment(
       'record_weekly_payment',
       {
         p_finance_record_id: Number(finance.id),
@@ -510,8 +510,6 @@ function WeeklyManage() {
                 <strong>₹{formatMoney(simulatedRemaining)}</strong>
               </div>
             )}
-
-            <EvidenceCapture evidence={evidence} disabled={saving} />
 
             <div>
               <button

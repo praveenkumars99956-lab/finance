@@ -9,7 +9,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
-import { getCurrentWorkspaceId } from '../../services/workspaces'
 import { normalizeFinanceType } from '../../services/agentAssignments'
 import { loadAccessContext } from '../../services/access'
 import { EvidenceHistory } from '../../components/CollectionEvidence'
@@ -84,37 +83,6 @@ function AgentCollection() {
     Boolean(minimumPaymentDate && minimumPaymentDate > getLocalDate())
 
   // =========================================
-  // SETTINGS
-  // =========================================
-
-  const [requireGps, setRequireGps] = useState(true)
-  const [
-    requireCollectionProof,
-    setRequireCollectionProof
-  ] = useState(true)
-
-  const [settingsLoading, setSettingsLoading] =
-    useState(true)
-  const [settingsLoadError, setSettingsLoadError] =
-    useState('')
-
-  // =========================================
-  // GPS
-  // =========================================
-
-  const [latitude, setLatitude] = useState(null)
-  const [longitude, setLongitude] = useState(null)
-  const [gpsAccuracy, setGpsAccuracy] = useState(null)
-  const [gpsLoading, setGpsLoading] = useState(false)
-
-  // =========================================
-  // PROOF
-  // =========================================
-
-  const [proofFile, setProofFile] = useState(null)
-  const [proofPreview, setProofPreview] = useState('')
-
-  // =========================================
   // INITIAL LOAD
   // =========================================
 
@@ -135,49 +103,6 @@ function AgentCollection() {
     finance?.payment_date,
     paymentDate
   ])
-
-  // =========================================
-  // LOAD COLLECTION SETTINGS
-  // =========================================
-
-  useEffect(() => {
-    const loadCollectionSettings = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('app_settings')
-          .select(
-            'require_gps, require_collection_proof'
-          )
-          .order('id', {
-            ascending: true
-          })
-          .limit(1)
-          .maybeSingle()
-
-        if (error) throw error
-
-        if (data) {
-          setRequireGps(data.require_gps !== false)
-          setRequireCollectionProof(
-            data.require_collection_proof !== false
-          )
-        }
-      } catch (error) {
-        console.error('SETTINGS LOAD ERROR:', error)
-        setSettingsLoadError(
-          t('settingsLoadFailed', {
-            message: error?.message || String(error)
-          })
-        )
-        setRequireGps(true)
-        setRequireCollectionProof(true)
-      } finally {
-        setSettingsLoading(false)
-      }
-    }
-
-    loadCollectionSettings()
-  }, [])
 
   // =========================================
   // LOAD COLLECTION
@@ -360,125 +285,6 @@ function AgentCollection() {
   }
 
   // =========================================
-  // CAPTURE GPS
-  // =========================================
-
-  const captureGps = () => {
-    if (!navigator.geolocation) {
-      notify(
-        t('gpsUnsupported')
-      )
-      return
-    }
-
-    setGpsLoading(true)
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLatitude(
-          position.coords.latitude
-        )
-
-        setLongitude(
-          position.coords.longitude
-        )
-
-        setGpsAccuracy(
-          position.coords.accuracy
-        )
-
-        setGpsLoading(false)
-
-        notify(
-          t('gpsCapturedSuccessfully')
-        )
-      },
-
-      (error) => {
-        console.error(
-          'GPS ERROR:',
-          error
-        )
-
-        setGpsLoading(false)
-
-        if (error.code === 1) {
-          notify(
-            t('gpsPermissionDenied')
-          )
-        } else if (error.code === 2) {
-          notify(
-            t('gpsLocationUnavailable')
-          )
-        } else if (error.code === 3) {
-          notify(
-            t('gpsRequestTimedOut')
-          )
-        } else {
-          notify(
-            t('gpsCaptureFailed')
-          )
-        }
-      },
-
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 0
-      }
-    )
-  }
-
-  // =========================================
-  // SELECT PROOF IMAGE
-  // =========================================
-
-  const handleProofFile = (e) => {
-    const file =
-      e.target.files?.[0]
-
-    if (!file) {
-      setProofFile(null)
-      setProofPreview('')
-      return
-    }
-
-    if (!file.type.startsWith('image/')) {
-      notify(
-        t('selectImageFile')
-      )
-
-      e.target.value = ''
-      return
-    }
-
-    const maxSize =
-      5 * 1024 * 1024
-
-    if (file.size > maxSize) {
-      notify(
-        t('proofImageMaxSize')
-      )
-
-      e.target.value = ''
-      return
-    }
-
-    setProofFile(file)
-
-    if (proofPreview) {
-      URL.revokeObjectURL(
-        proofPreview
-      )
-    }
-
-    const preview =
-      URL.createObjectURL(file)
-
-    setProofPreview(preview)
-  }
-
-  // =========================================
   // RECORD COLLECTION
   // =========================================
 
@@ -547,33 +353,6 @@ function AgentCollection() {
       return
     }
 
-    // GPS REQUIRED
-
-    if (
-      requireGps &&
-      (
-        latitude === null ||
-        longitude === null
-      )
-    ) {
-      notify(
-        t('collectionGpsRequired')
-      )
-      return
-    }
-
-    // PROOF REQUIRED
-
-    if (
-      requireCollectionProof &&
-      !proofFile
-    ) {
-      notify(
-        t('collectionProofRequired')
-      )
-      return
-    }
-
     // =========================================
     // CONFIRM COLLECTION
     // =========================================
@@ -620,11 +399,9 @@ function AgentCollection() {
       // RECORD PAYMENT
       // =========================================
 
-      const {
-        data: paymentResult,
-        error
-      } = await supabase.rpc(
-        rpcName,
+      const { error } =
+        await supabase.rpc(
+          rpcName,
         {
           p_finance_record_id:
             financeRecordId,
@@ -671,173 +448,14 @@ function AgentCollection() {
       paymentRecorded = true
 
       // =========================================
-      // NEW PAYMENT ID
-      // =========================================
-
-      // The RPC returns the id of the row it just inserted. Guessing by
-      // date/amount can attach evidence to the wrong payment when two
-      // identical collections are recorded on the same day.
-      const returnedPayment =
-        Array.isArray(paymentResult)
-          ? paymentResult[0]
-          : paymentResult
-
-      const paymentId =
-        returnedPayment &&
-        typeof returnedPayment === 'object'
-          ? (returnedPayment.payment_id ?? returnedPayment.id ?? null)
-          : null
-
-      if (!paymentId) {
-        console.warn('[agent-collection] payment RPC did not return a payment id')
-      }
-
-      // =========================================
-      // UPLOAD PROOF
-      // =========================================
-
-      let proofPath = null
-      let auxiliaryFailed = false
-
-      if (proofFile) {
-        const workspaceId =
-          await getCurrentWorkspaceId()
-
-        const extension =
-          proofFile.name
-            .split('.')
-            .pop() || 'jpg'
-
-        const safeExtension =
-          extension.toLowerCase()
-
-        const filePath =
-          `workspaces/${workspaceId}/finance-${financeId}/payment-${paymentId || Date.now()}-${Date.now()}.${safeExtension}`
-
-        const {
-          error: uploadError
-        } = await supabase.storage
-          .from('collection-proofs')
-          .upload(
-            filePath,
-            proofFile,
-            {
-              cacheControl: '3600',
-              upsert: false,
-              contentType:
-                proofFile.type
-            }
-          )
-
-        if (uploadError) {
-          auxiliaryFailed = true
-
-          console.error(
-            'PROOF UPLOAD ERROR:',
-            uploadError
-          )
-
-          notify(
-            t('collectionRecordedProofUploadFailed', {
-              message: uploadError.message
-            })
-          )
-        } else {
-          proofPath =
-            filePath
-        }
-      }
-
-      // =========================================
-      // SAVE COLLECTION EVIDENCE
-      // =========================================
-
-      if (
-        latitude !== null ||
-        longitude !== null ||
-        proofPath
-      ) {
-        const {
-          data: savedEvidence,
-          error: evidenceError
-        } = await supabase
-          .from('collection_evidence')
-          .insert({
-            finance_record_id:
-              financeRecordId,
-
-            payment_id:
-              paymentId,
-
-            agent_id:
-              access.agent.id,
-
-            latitude:
-              latitude,
-
-            longitude:
-              longitude,
-
-            gps_accuracy:
-              gpsAccuracy,
-
-            proof_file_path:
-              proofPath,
-
-            proof_file_name:
-              proofFile?.name || null,
-
-            created_by:
-              access.user.id
-          })
-          .select('id')
-          .single()
-
-        if (evidenceError || !savedEvidence?.id) {
-          auxiliaryFailed = true
-
-          console.error(
-            'EVIDENCE ERROR:',
-            evidenceError || 'Evidence insert returned no row'
-          )
-
-          notify(
-            t('collectionRecordedEvidenceSaveFailed', {
-              message:
-                evidenceError?.message ||
-                'unknown'
-            })
-          )
-        }
-      }
-
-      // =========================================
       // SUCCESS
       // =========================================
 
-      // The specific failure notices above already explain the partial save.
-      // Do not follow them with a blanket "success" message.
-      if (!auxiliaryFailed) {
-        notify(
-          t('collectionRecordedSuccessfully')
-        )
-      }
+      notify(
+        t('collectionRecordedSuccessfully')
+      )
 
       setPaymentAmount('')
-
-      setLatitude(null)
-      setLongitude(null)
-      setGpsAccuracy(null)
-
-      setProofFile(null)
-
-      if (proofPreview) {
-        URL.revokeObjectURL(
-          proofPreview
-        )
-      }
-
-      setProofPreview('')
 
       await loadCollection()
 
@@ -1218,8 +836,8 @@ function AgentCollection() {
             <h2 style={{ margin: 0 }}>{t('recordCollection')}</h2>
             <p style={{ margin: '0.25rem 0 0', color: '#5b4b75' }}>
               {isInterestOnlyLoan
-                ? t('interestOnlyCollectionHint', 'Easy steps: choose date, enter interest amount, add GPS/photo if required, then record.')
-                : t('collectionEasyHint', 'Easy steps: choose date, enter amount, add GPS/photo if required, then record.')}
+                ? t('interestOnlyCollectionHint', 'Easy steps: choose date, enter interest amount, then record.')
+                : t('collectionEasyHint', 'Easy steps: choose date, enter amount, then record.')}
             </p>
           </div>
           <div className="agent-collection-pending-chip" style={{ background: 'var(--fs-inline-tint, #f5f3ff)', border: '1px solid var(--fs-inline-border, #ddd6fe)', borderRadius: 12, padding: '0.6rem 0.9rem', minWidth: 180 }}>
@@ -1297,77 +915,6 @@ function AgentCollection() {
                   <strong style={{ fontSize: '1.1rem', color: '#0f172a' }}>{t(status)}</strong>
                 </div>
               )}
-            </div>
-
-            <div style={{ marginTop: '1rem', padding: '1rem', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, background: 'var(--fs-inline-soft, #fcfcff)' }}>
-              <h3 style={{ marginTop: 0, marginBottom: '0.35rem' }}>{t('collectionEvidence')}</h3>
-              {settingsLoading ? (
-                <p style={{ margin: '0 0 0.75rem' }}>{t('loadingCollectionRequirements')}</p>
-              ) : (
-                <p style={{ margin: '0 0 0.75rem' }}>
-                  <span style={{ display: 'inline-block', marginRight: '0.5rem', background: requireGps ? '#fee2e2' : '#e0f2fe', color: requireGps ? '#991b1b' : '#075985', borderRadius: 999, padding: '0.15rem 0.55rem', fontWeight: 600 }}>
-                    {t('gps')}: {requireGps ? t('required') : t('optional')}
-                  </span>
-                  <span style={{ display: 'inline-block', background: requireCollectionProof ? '#fee2e2' : '#e0f2fe', color: requireCollectionProof ? '#991b1b' : '#075985', borderRadius: 999, padding: '0.15rem 0.55rem', fontWeight: 600 }}>
-                    {t('proof')}: {requireCollectionProof ? t('required') : t('optional')}
-                  </span>
-                </p>
-              )}
-              {settingsLoadError && <p role="alert">{settingsLoadError}</p>}
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
-                <div style={{ background: 'var(--fs-inline-card, #fff)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.9rem' }}>
-                  <div style={{ fontWeight: 600, marginBottom: '0.5rem' }}>{t('gps')}</div>
-                  <button
-                    className="agent-collection-gps-button"
-                    type="button"
-                    onClick={captureGps}
-                    disabled={gpsLoading || saving}
-                    style={{ background: '#2563eb', color: '#fff', border: '1px solid #2563eb', borderRadius: 10, padding: '0.55rem 0.85rem', fontWeight: 600, cursor: gpsLoading || saving ? 'not-allowed' : 'pointer', opacity: gpsLoading || saving ? 0.7 : 1 }}
-                  >
-                    {gpsLoading ? t('capturingGps') : requireGps ? `📍 ${t('captureGps')} *` : `📍 ${t('captureGps')} (${t('optional')})`}
-                  </button>
-
-                  {latitude !== null && longitude !== null && (
-                    <div style={{ marginTop: '12px', padding: '12px', background: 'var(--fs-inline-soft, #ecfdf5)', borderRadius: 10, border: '1px solid var(--fs-inline-border, #bbf7d0)' }}>
-                      <strong>✅ {t('gpsCaptured')}</strong>
-                      <p style={{ margin: '0.35rem 0 0' }}>{t('latitude')}: {Number(latitude).toFixed(6)}</p>
-                      <p style={{ margin: '0.2rem 0 0' }}>{t('longitude')}: {Number(longitude).toFixed(6)}</p>
-                      <p style={{ margin: '0.2rem 0 0' }}>{t('accuracy')}: {gpsAccuracy ? `${Math.round(gpsAccuracy)} ${t('meters')}` : '-'}</p>
-                    </div>
-                  )}
-                </div>
-
-                <div style={{ background: 'var(--fs-inline-card, #fff)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.9rem' }}>
-                  <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem' }}>
-                    {t('collectionProofPhoto')} {requireCollectionProof ? '*' : `(${t('optional')})`}
-                  </label>
-                  <input
-                    className="agent-collection-proof-input"
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    onChange={handleProofFile}
-                    disabled={saving}
-                    style={{ marginTop: '4px' }}
-                  />
-
-                  {proofFile && (
-                    <div style={{ marginTop: '12px', padding: '10px', background: 'var(--fs-inline-soft, #eff6ff)', borderRadius: 10, border: '1px solid var(--fs-inline-border, #bfdbfe)' }}>
-                      <strong>✅ {t('proofSelected')}</strong>
-                      <p style={{ margin: '0.25rem 0 0', wordBreak: 'break-word' }}>{proofFile.name}</p>
-                    </div>
-                  )}
-
-                  {proofPreview && (
-                    <img
-                      src={proofPreview}
-                      alt={t('collectionProofPreview')}
-                      style={{ display: 'block', marginTop: '12px', width: '100%', maxWidth: '320px', maxHeight: '260px', objectFit: 'cover', borderRadius: 12, border: '1px solid var(--fs-inline-border, #e5e7eb)' }}
-                    />
-                  )}
-                </div>
-              </div>
             </div>
 
             <div style={{ marginTop: '1rem', display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', background: 'var(--fs-inline-soft, #f8fafc)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.9rem 1rem' }}>

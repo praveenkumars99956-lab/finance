@@ -15,6 +15,10 @@ import { normalizeInterestInput } from '../../utils/interestRate'
 import CustomerAutocomplete, {
   getTrimmedCustomerName
 } from '../../components/CustomerAutocomplete'
+import {
+  LoanCreationEvidence,
+  useLoanCreationEvidence
+} from '../../components/LoanCreationEvidence'
 
 // =========================================
 // MONTHS
@@ -200,6 +204,7 @@ function reconcileStagedLoan(
 
 function Monthly() {
   const { t, i18n } = useTranslation()
+  const creationEvidence = useLoanCreationEvidence()
 
   const navigate = useNavigate()
   const location = useLocation()
@@ -1335,6 +1340,14 @@ function Monthly() {
       const submittedOriginalPaid =
         originalAlreadyPaidRef.current
 
+      if (
+        !submittedEditRecordId &&
+        !creationEvidence.validate()
+      ) {
+        notify(creationEvidence.message)
+        return
+      }
+
       const p =
         Number(principal)
 
@@ -2144,6 +2157,21 @@ function Monthly() {
           )
 
           return
+        }
+
+        if (!isEditing) {
+          const evidenceResult =
+            await creationEvidence.save(
+              financeRecord.id,
+              user.id
+            )
+
+          if (evidenceResult.error) {
+            notify(
+              evidenceResult.error.message,
+              'error'
+            )
+          }
         }
 
         if (savedLoanPatch) {
@@ -3169,6 +3197,13 @@ function Monthly() {
           </div>
 
         </div>
+
+        {!editingFinanceId && (
+          <LoanCreationEvidence
+            evidence={creationEvidence}
+            disabled={saving}
+          />
+        )}
 
         {/* =================================
             SAVE

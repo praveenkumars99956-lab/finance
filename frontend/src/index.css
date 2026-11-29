@@ -4154,6 +4154,79 @@ table {
   font-size: 18px;
 }
 
+.loan-creation-evidence {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.loan-creation-evidence h3 {
+  margin: 0 0 6px;
+  font-size: var(--font-size-lg);
+}
+
+.loan-creation-evidence-status {
+  margin: 0 0 12px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.loan-creation-evidence-error {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.loan-creation-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.loan-creation-evidence-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-hover);
+}
+
+.loan-creation-evidence-card button {
+  align-self: flex-start;
+}
+
+.loan-creation-evidence-card input[type='file'] {
+  max-width: 100%;
+}
+
+.loan-creation-evidence-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.loan-creation-evidence-preview {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  max-height: 220px;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
 .daily-save-area {
   display: flex;
   justify-content: flex-end;
@@ -4188,6 +4261,15 @@ table {
 
   .daily-form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .loan-creation-evidence-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .loan-creation-evidence-card button,
+  .loan-creation-evidence-card input[type='file'] {
+    width: 100%;
   }
 
   .daily-summary-grid {

@@ -275,17 +275,17 @@ function Settings() {
           </div>
         </div>
 
-        {/* Security & Verification Settings */}
+        {/* Loan Creation Verification Settings */}
         <div className="settings-group">
           <div className="settings-group-title">
             <ShieldCheck size={18} className="text-primary" />
-            <span>{t('agentCollectionRequirements')}</span>
+            <span>{t('loanCreationRequirements')}</span>
           </div>
 
           <div className="settings-toggle-row">
             <div className="settings-toggle-label">
-              <span className="settings-toggle-title">{t('requireGpsDuringCollection')}</span>
-              <span className="settings-toggle-desc">{t('agentMustCaptureLocation')}</span>
+              <span className="settings-toggle-title">{t('requireGpsDuringLoanCreation')}</span>
+              <span className="settings-toggle-desc">{t('loanCreationGpsDescription')}</span>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input
@@ -299,8 +299,8 @@ function Settings() {
 
           <div className="settings-toggle-row">
             <div className="settings-toggle-label">
-              <span className="settings-toggle-title">{t('requireCollectionProofSetting')}</span>
-              <span className="settings-toggle-desc">{t('agentMustUploadProof')}</span>
+              <span className="settings-toggle-title">{t('requireProofDuringLoanCreation')}</span>
+              <span className="settings-toggle-desc">{t('loanCreationProofDescription')}</span>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input
@@ -367,11 +367,11 @@ function Settings() {
             </span>
           </div>
           <div className="modern-info-item">
-            <span className="modern-info-label">{t('gpsRequired')}</span>
+            <span className="modern-info-label">{t('gpsRequiredForCreation')}</span>
             <span className="modern-info-val">{requireGps ? t('yes') : t('no')}</span>
           </div>
           <div className="modern-info-item">
-            <span className="modern-info-label">{t('collectionProofRequiredLabel')}</span>
+            <span className="modern-info-label">{t('proofRequiredForCreation')}</span>
             <span className="modern-info-val">{requireCollectionProof ? t('yes') : t('no')}</span>
           </div>
         </div>

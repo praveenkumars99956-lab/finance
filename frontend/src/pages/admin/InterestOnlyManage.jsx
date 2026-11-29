@@ -20,12 +20,9 @@ import {
 } from 'lucide-react'
 
 import { supabase } from '../../services/supabase'
+import { recordAdminCollectionPayment } from '../../services/adminCollectionPayment'
 
-import {
-  useCollectionEvidence,
-  EvidenceCapture,
-  EvidenceHistory
-} from '../../components/CollectionEvidence'
+import { EvidenceHistory } from '../../components/CollectionEvidence'
 
 import CalendarDatePicker from '../../components/CalendarDatePicker'
 
@@ -49,8 +46,6 @@ function InterestOnlyManage() {
   const { financeId } = useParams()
   const { t, i18n } = useTranslation()
 
-  const evidence = useCollectionEvidence(financeId)
-
   const [finance, setFinance] = useState(null)
   const [customer, setCustomer] = useState(null)
 
@@ -59,7 +54,6 @@ function InterestOnlyManage() {
 
   const [paymentDate, setPaymentDate] = useState(getLocalDate())
   const [paymentAmount, setPaymentAmount] = useState('')
-  const [paymentMode, setPaymentMode] = useState('manual')
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -199,23 +193,13 @@ function InterestOnlyManage() {
         p_payment_date: submittedPaymentDate
       }
 
-      let error = null
-      let warning = null
-
-      if (paymentMode === 'evidence') {
-        const result = await evidence.recordPayment(
-          'record_interest_only_payment',
-          rpcPayload
-        )
-        error = result.error
-        warning = result.warning
-      } else {
-        const rpcResult = await supabase.rpc(
-          'record_interest_only_payment',
-          rpcPayload
-        )
-        error = rpcResult.error
-      }
+      const {
+        error,
+        warning
+      } = await recordAdminCollectionPayment(
+        'record_interest_only_payment',
+        rpcPayload
+      )
 
       if (warning) notify(warning)
 
@@ -492,33 +476,6 @@ function InterestOnlyManage() {
           </div>
         ) : (
           <form className="modern-payment-form" onSubmit={recordPayment} noValidate>
-            {/* Method Toggle */}
-            <div className="flex items-center gap-4 p-3 rounded-lg bg-bg border border-border-light">
-              <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
-                <input
-                  type="radio"
-                  name="interest-only-payment-mode"
-                  value="manual"
-                  checked={paymentMode === 'manual'}
-                  onChange={() => setPaymentMode('manual')}
-                  className="accent-blue-600"
-                />
-                <span>{t('manualEntry')}</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
-                <input
-                  type="radio"
-                  name="interest-only-payment-mode"
-                  value="evidence"
-                  checked={paymentMode === 'evidence'}
-                  onChange={() => setPaymentMode('evidence')}
-                  className="accent-blue-600"
-                />
-                <span>{t('gpsAndPhoto')}</span>
-              </label>
-            </div>
-
             {/* Date Selection */}
             <div className="modern-field">
               <label>{t('paymentDate')} *</label>
@@ -575,14 +532,6 @@ function InterestOnlyManage() {
                 <strong>₹{formatMoney(monthlyInterestAmount)}</strong>
               </div>
             </div>
-
-            {paymentMode === 'evidence' ? (
-              <EvidenceCapture evidence={evidence} disabled={saving} />
-            ) : (
-              <p className="text-xs text-muted">
-                {t('manualInterestPaymentNote')}
-              </p>
-            )}
 
             <div>
               <button
