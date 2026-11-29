@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { writeAuditLog } from '../services/auditLog'
 import {
+  getGpsRequestDecision,
   readLoanCreationRequirements,
   saveLoanCreationEvidence,
   validateLoanCreationEvidence
 } from '../services/loanCreationEvidence'
 
-export function useLoanCreationEvidence() {
+export function useLoanCreationEvidence(module) {
   const { t } = useTranslation()
 
   const [location, setLocation] = useState(null)
@@ -18,6 +20,18 @@ export function useLoanCreationEvidence() {
   const [fileKey, setFileKey] = useState(0)
 
   const gpsVersion = useRef(0)
+
+  function auditEvent(action, details = {}) {
+    void writeAuditLog({
+      action,
+      entityType: 'collection_evidence',
+      entityId: null,
+      details: {
+        module: module || 'loan_creation',
+        ...details
+      }
+    })
+  }
 
   useEffect(() => {
     const url = file
@@ -47,7 +61,12 @@ export function useLoanCreationEvidence() {
       })
       .catch(() => {
         if (active) {
-          setRequirements({ gps: true, proof: true })
+          setRequirements({
+            gps: true,
+            proof: true,
+            geotaggingEnabled: true,
+            settingsUnavailable: true
+          })
           setMessage(
             t('loanCreationSettingsUnavailable')
           )
@@ -58,9 +77,27 @@ export function useLoanCreationEvidence() {
       active = false
       gpsVersion.current += 1
     }
-  }, [t])
+  }, [t, module])
 
-  function captureGps() {
+  async function captureGps() {
+    const decision = getGpsRequestDecision({ module, requirements })
+
+    if (decision === 'global_setting_disabled') {
+      auditEvent('geo_metadata_omitted', {
+        reason: decision
+      })
+      setMessage(t('gpsDisabledInSettings'))
+      return
+    }
+
+    if (decision === 'module_out_of_scope') {
+      auditEvent('geo_metadata_omitted', {
+        reason: decision
+      })
+      setMessage(t('gpsNotAvailableForModule'))
+      return
+    }
+
     if (!navigator.geolocation) {
       setMessage(t('gpsUnsupported'))
       return
@@ -72,6 +109,31 @@ export function useLoanCreationEvidence() {
     setLocation(null)
     setMessage('')
 
+    let permission = null
+
+    if (navigator.permissions?.query) {
+      try {
+        permission = await navigator.permissions.query({
+          name: 'geolocation'
+        })
+      } catch {
+        permission = null
+      }
+    }
+
+    if (version !== gpsVersion.current) return
+
+    if (permission?.state === 'denied') {
+      setGpsLoading(false)
+      auditEvent('geo_tagging_failed', {
+        reason: 'permission_denied'
+      })
+      setMessage(t('gpsPermissionDenied'))
+      return
+    }
+
+    auditEvent('geo_tagging_attempted')
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
         if (version !== gpsVersion.current) return
@@ -82,11 +144,15 @@ export function useLoanCreationEvidence() {
           accuracy: position.coords.accuracy
         })
         setGpsLoading(false)
+        auditEvent('geo_metadata_captured')
       },
       (error) => {
         if (version !== gpsVersion.current) return
 
         setGpsLoading(false)
+        auditEvent('geo_tagging_failed', {
+          reason: `code_${error.code}`
+        })
 
         if (error.code === 1) {
           setMessage(t('gpsPermissionDenied'))
@@ -136,6 +202,7 @@ export function useLoanCreationEvidence() {
         file,
         requirements,
         gpsLoading,
+        module,
         t
       })
 
@@ -150,7 +217,10 @@ export function useLoanCreationEvidence() {
         financeRecordId,
         location,
         file,
-        createdBy
+        createdBy,
+        module,
+        geotaggingEnabled:
+          requirements?.geotaggingEnabled !== false
       })
 
     if (result.error) {
@@ -209,6 +279,10 @@ export function LoanCreationEvidence({
               evidence.requirements.proof
                 ? t('required')
                 : t('optional')
+            } · ${t('allowPhotoGeotagging')} ${
+              evidence.requirements.geotaggingEnabled !== false
+                ? t('yes')
+                : t('no')
             }`
           : t('loadingCollectionRequirements')}
       </p>
@@ -231,7 +305,8 @@ export function LoanCreationEvidence({
             className="back-button"
             disabled={
               disabled ||
-              evidence.gpsLoading
+              evidence.gpsLoading ||
+              evidence.requirements?.geotaggingEnabled === false
             }
             onClick={evidence.captureGps}
           >
@@ -241,6 +316,12 @@ export function LoanCreationEvidence({
                 ? t('captureGpsAgain')
                 : t('captureGps')}
           </button>
+
+          {evidence.requirements?.geotaggingEnabled === false && (
+            <p className="loan-creation-evidence-status">
+              {t('gpsDisabledInSettings')}
+            </p>
+          )}
 
           {evidence.location && (
             <div className="loan-creation-evidence-detail">

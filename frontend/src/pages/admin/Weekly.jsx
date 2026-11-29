@@ -108,7 +108,7 @@ async function rebuildWeeklySchedule(recordId, isEditing) {
 function Weekly() {
   const { t, i18n } = useTranslation()
   const { showToast } = useToast()
-  const creationEvidence = useLoanCreationEvidence()
+  const creationEvidence = useLoanCreationEvidence('weekly')
 
   const navigate = useNavigate()
   const location = useLocation()

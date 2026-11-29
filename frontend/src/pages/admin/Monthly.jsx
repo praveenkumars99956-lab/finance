@@ -204,7 +204,7 @@ function reconcileStagedLoan(
 
 function Monthly() {
   const { t, i18n } = useTranslation()
-  const creationEvidence = useLoanCreationEvidence()
+  const creationEvidence = useLoanCreationEvidence('monthly')
 
   const navigate = useNavigate()
   const location = useLocation()

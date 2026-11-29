@@ -28,7 +28,7 @@ function InterestOnly() {
   const navigate = useNavigate()
   const location = useLocation()
   const { t } = useTranslation()
-  const creationEvidence = useLoanCreationEvidence()
+  const creationEvidence = useLoanCreationEvidence('interest_only')
 
   // =========================================
   // CUSTOMER

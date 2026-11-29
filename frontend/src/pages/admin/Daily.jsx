@@ -30,7 +30,7 @@ function Daily() {
   const navigate = useNavigate()
   const location = useLocation()
   const { t, i18n } = useTranslation()
-  const creationEvidence = useLoanCreationEvidence()
+  const creationEvidence = useLoanCreationEvidence('daily')
 
   // =========================================
   // CUSTOMER

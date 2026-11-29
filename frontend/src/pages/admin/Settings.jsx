@@ -27,6 +27,7 @@ function Settings() {
   const [currencySymbol, setCurrencySymbol] = useState('₹')
   const [defaultInterestRate, setDefaultInterestRate] = useState('0')
   const [overdueGraceDays, setOverdueGraceDays] = useState('0')
+  const [allowPhotoGeotagging, setAllowPhotoGeotagging] = useState(true)
   const [requireGps, setRequireGps] = useState(true)
   const [requireCollectionProof, setRequireCollectionProof] = useState(true)
   const [updatedAt, setUpdatedAt] = useState(null)
@@ -75,6 +76,7 @@ function Settings() {
       setCurrencySymbol(data.currency_symbol || '₹')
       setDefaultInterestRate(String(data.default_interest_rate ?? 0))
       setOverdueGraceDays(String(data.overdue_grace_days ?? 0))
+      setAllowPhotoGeotagging(data.allow_photo_geotagging !== false)
       setRequireGps(Boolean(data.require_gps))
       setRequireCollectionProof(Boolean(data.require_collection_proof))
     }
@@ -115,19 +117,38 @@ function Settings() {
 
     setSaving(true)
 
-    const { error } = await supabase
+    const values = {
+      business_name: businessName.trim(),
+      currency_symbol: currencySymbol.trim(),
+      default_interest_rate: interestRate,
+      overdue_grace_days: Math.floor(graceDays),
+      require_gps: requireGps,
+      require_collection_proof: requireCollectionProof,
+      updated_at: new Date().toISOString()
+    }
+
+    let { error } = await supabase
       .from('app_settings')
       .update({
-        business_name: businessName.trim(),
-        currency_symbol: currencySymbol.trim(),
-        default_interest_rate: interestRate,
-        overdue_grace_days: Math.floor(graceDays),
-        require_gps: requireGps,
-        require_collection_proof: requireCollectionProof,
-        updated_at: new Date().toISOString()
+        ...values,
+        allow_photo_geotagging: allowPhotoGeotagging
       })
       .eq('id', settingsId)
       .eq('workspace_id', workspaceId)
+
+    let geotaggingRequiresMigration = false
+
+    if (error && String(error.message).includes('allow_photo_geotagging')) {
+      geotaggingRequiresMigration = true
+
+      const retry = await supabase
+        .from('app_settings')
+        .update(values)
+        .eq('id', settingsId)
+        .eq('workspace_id', workspaceId)
+
+      error = retry.error
+    }
 
     if (error) {
       console.error('Settings update error:', error)
@@ -136,7 +157,11 @@ function Settings() {
       return
     }
 
-    notify(t('settingsSavedSuccessfully'))
+    notify(
+      geotaggingRequiresMigration
+        ? t('photoGeotaggingSettingUnavailable')
+        : t('settingsSavedSuccessfully')
+    )
     await loadSettings()
     setSaving(false)
   }
@@ -155,6 +180,7 @@ function Settings() {
     setCurrencySymbol('₹')
     setDefaultInterestRate('0')
     setOverdueGraceDays('0')
+    setAllowPhotoGeotagging(true)
     setRequireGps(true)
     setRequireCollectionProof(true)
     notify(t('settingsResetNotice'))
@@ -282,6 +308,21 @@ function Settings() {
 
           <div className="settings-toggle-row">
             <div className="settings-toggle-label">
+              <span className="settings-toggle-title">{t('allowPhotoGeotagging')}</span>
+              <span className="settings-toggle-desc">{t('allowPhotoGeotaggingDescription')}</span>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={allowPhotoGeotagging}
+                onChange={(e) => setAllowPhotoGeotagging(e.target.checked)}
+                className="w-5 h-5 accent-blue-600 rounded"
+              />
+            </label>
+          </div>
+
+          <div className="settings-toggle-row">
+            <div className="settings-toggle-label">
               <span className="settings-toggle-title">{t('requireGpsDuringLoanCreation')}</span>
               <span className="settings-toggle-desc">{t('loanCreationGpsDescription')}</span>
             </div>
@@ -362,6 +403,12 @@ function Settings() {
                 count: overdueGraceDays,
                 unit: t(Number(overdueGraceDays) === 1 ? 'day' : 'days')
               })}
+            </span>
+          </div>
+          <div className="modern-info-item">
+            <span className="modern-info-label">{t('allowPhotoGeotagging')}</span>
+            <span className="modern-info-val">
+              {allowPhotoGeotagging ? t('yes') : t('no')}
             </span>
           </div>
           <div className="modern-info-item">
