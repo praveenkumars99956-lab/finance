@@ -2210,6 +2210,37 @@ table td,
   .agent-portal .agent-main [style*='minmax('] {
     grid-template-columns: 1fr !important;
   }
+
+  /* Grid children still have an automatic minimum size, so allow each form
+     card to shrink to the card width instead of widening the whole grid. */
+  .agent-portal .agent-main [style*='minmax('] > * {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* The record-collection controls keep their desktop sizes; on a phone they
+     fill the card and wrap rather than pushing the page sideways. */
+  .agent-portal .agent-collection-date-header {
+    flex-wrap: wrap;
+  }
+
+  .agent-portal .agent-collection-amount-input,
+  .agent-portal .agent-collection-proof-input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .agent-portal .agent-collection-pending-chip,
+  .agent-portal .agent-collection-gps-button,
+  .agent-portal .agent-collection-submit {
+    min-width: 0 !important;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Between a phone and the admin breakpoint the sidebar still fits, so the

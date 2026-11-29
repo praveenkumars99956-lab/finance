@@ -196,6 +196,7 @@ function CalendarDatePicker({
   const calendarStyle = {
     width: '100%',
     maxWidth: '360px',
+    minWidth: 0,
     border: '1px solid var(--fs-inline-border, #ddd6fe)',
     borderRadius: '12px',
     padding: '12px',
@@ -209,19 +210,28 @@ function CalendarDatePicker({
     padding: '10px 12px',
     borderRadius: '10px',
     background: 'linear-gradient(180deg, var(--fs-inline-tint, #f5f3ff) 0%, var(--fs-inline-tint-deep, #ede9fe) 100%)',
-    border: '1px solid var(--fs-inline-border, #ddd6fe)'
+    border: '1px solid var(--fs-inline-border, #ddd6fe)',
+    minWidth: 0,
+    boxSizing: 'border-box',
+    overflowWrap: 'anywhere'
   }
 
   const toolbarStyle = {
     display: 'grid',
-    gridTemplateColumns: '38px 1fr 38px',
+    gridTemplateColumns: '38px minmax(0, 1fr) 38px',
     gap: '8px',
     alignItems: 'center',
-    marginBottom: '10px'
+    marginBottom: '10px',
+    minWidth: 0
   }
 
+  // Keep the global `.customer-profile-page button` padding from inflating
+  // the 7-column calendar grid and pushing the date picker off a phone screen.
   const navButtonStyle = {
     height: '36px',
+    padding: 0,
+    minWidth: 0,
+    boxSizing: 'border-box',
     border: '1px solid var(--fs-inline-border, #c4b5fd)',
     borderRadius: '8px',
     background: 'var(--fs-inline-card, #ffffff)',
@@ -233,15 +243,17 @@ function CalendarDatePicker({
 
   const selectRowStyle = {
     display: 'grid',
-    gridTemplateColumns: '1fr 92px',
-    gap: '6px'
+    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 92px)',
+    gap: '6px',
+    minWidth: 0
   }
 
   const weekdayStyle = {
     display: 'grid',
-    gridTemplateColumns: 'repeat(7, 1fr)',
+    gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
     textAlign: 'center',
-    marginBottom: '4px'
+    marginBottom: '4px',
+    minWidth: 0
   }
 
   const weekdayItemStyle = {
@@ -253,14 +265,18 @@ function CalendarDatePicker({
 
   const daysStyle = {
     display: 'grid',
-    gridTemplateColumns: 'repeat(7, 1fr)',
-    gap: '4px'
+    gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+    gap: '4px',
+    minWidth: 0
   }
 
   const dayButtonStyle = {
     width: '100%',
     aspectRatio: '1 / 1',
     minHeight: '34px',
+    minWidth: 0,
+    padding: 0,
+    boxSizing: 'border-box',
     border: '1px solid transparent',
     borderRadius: '10px',
     background: 'transparent',
@@ -281,6 +297,8 @@ function CalendarDatePicker({
   const actionButtonStyle = (primary = false, disabled = false) => ({
     flex: 1,
     minWidth: 0,
+    maxWidth: '100%',
+    boxSizing: 'border-box',
     padding: '8px 10px',
     border: `1px solid ${primary ? '#351078' : '#c4b5fd'}`,
     borderRadius: '8px',

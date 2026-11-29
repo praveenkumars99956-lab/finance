@@ -1222,7 +1222,7 @@ function AgentCollection() {
                 : t('collectionEasyHint', 'Easy steps: choose date, enter amount, add GPS/photo if required, then record.')}
             </p>
           </div>
-          <div style={{ background: 'var(--fs-inline-tint, #f5f3ff)', border: '1px solid var(--fs-inline-border, #ddd6fe)', borderRadius: 12, padding: '0.6rem 0.9rem', minWidth: 180 }}>
+          <div className="agent-collection-pending-chip" style={{ background: 'var(--fs-inline-tint, #f5f3ff)', border: '1px solid var(--fs-inline-border, #ddd6fe)', borderRadius: 12, padding: '0.6rem 0.9rem', minWidth: 180 }}>
             <div style={{ fontSize: '0.8rem', color: '#6d28d9', fontWeight: 600 }}>{t('currentPending')}</div>
             <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1f2937' }}>₹{formatMoney(pendingForDate)}</div>
           </div>
@@ -1232,8 +1232,8 @@ function AgentCollection() {
 
           <form onSubmit={recordCollection} noValidate>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-              <div style={{ background: 'var(--fs-inline-card, #fff)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.9rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
+              <div className="agent-collection-form-card" style={{ background: 'var(--fs-inline-card, #fff)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.9rem' }}>
+                <div className="agent-collection-date-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
                   <label style={{ display: 'block', fontWeight: 700, color: '#351078' }}>{t('collectionDate')} *</label>
                   {!collectionDateUnavailable && (
                     <span style={{ fontSize: '0.75rem', color: '#6b7280' }}>
@@ -1261,13 +1261,14 @@ function AgentCollection() {
                 )}
               </div>
 
-              <div style={{ background: 'var(--fs-inline-card, #fff)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.9rem' }}>
+              <div className="agent-collection-form-card" style={{ background: 'var(--fs-inline-card, #fff)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.9rem' }}>
                 <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.4rem' }}>
                   {isInterestOnlyLoan
                     ? `${t('interestPaymentAmount')} *`
                     : `${t('collectionAmount')} *`}
                 </label>
                 <input
+                  className="agent-collection-amount-input"
                   type="number"
                   min="0.01"
                   step="0.01"
@@ -1286,12 +1287,12 @@ function AgentCollection() {
               </div>
 
               {isInterestOnlyLoan ? (
-                <div style={{ background: 'var(--fs-inline-soft, #ecfeff)', border: '1px solid var(--fs-inline-border, #a5f3fc)', borderRadius: 12, padding: '0.9rem' }}>
+                <div className="agent-collection-form-card" style={{ background: 'var(--fs-inline-soft, #ecfeff)', border: '1px solid var(--fs-inline-border, #a5f3fc)', borderRadius: 12, padding: '0.9rem' }}>
                   <span style={{ display: 'block', color: '#155e75', fontWeight: 600 }}>{t('interestDueOnCollectionDate')}</span>
                   <strong style={{ fontSize: '1.25rem', color: '#0f172a' }}>₹{formatMoney(paymentLimitForDate)}</strong>
                 </div>
               ) : (
-                <div style={{ background: 'var(--fs-inline-soft, #f0fdf4)', border: '1px solid var(--fs-inline-border, #bbf7d0)', borderRadius: 12, padding: '0.9rem' }}>
+                <div className="agent-collection-form-card agent-collection-status-card" style={{ background: 'var(--fs-inline-soft, #f0fdf4)', border: '1px solid var(--fs-inline-border, #bbf7d0)', borderRadius: 12, padding: '0.9rem' }}>
                   <span style={{ display: 'block', color: '#166534', fontWeight: 600 }}>{t('status')}</span>
                   <strong style={{ fontSize: '1.1rem', color: '#0f172a' }}>{t(status)}</strong>
                 </div>
@@ -1318,6 +1319,7 @@ function AgentCollection() {
                 <div style={{ background: 'var(--fs-inline-card, #fff)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.9rem' }}>
                   <div style={{ fontWeight: 600, marginBottom: '0.5rem' }}>{t('gps')}</div>
                   <button
+                    className="agent-collection-gps-button"
                     type="button"
                     onClick={captureGps}
                     disabled={gpsLoading || saving}
@@ -1341,6 +1343,7 @@ function AgentCollection() {
                     {t('collectionProofPhoto')} {requireCollectionProof ? '*' : `(${t('optional')})`}
                   </label>
                   <input
+                    className="agent-collection-proof-input"
                     type="file"
                     accept="image/*"
                     capture="environment"
@@ -1375,6 +1378,7 @@ function AgentCollection() {
                 </div>
               </div>
               <button
+                className="agent-collection-submit"
                 type="submit"
                 disabled={saving}
                 style={{ background: saving ? '#86efac' : '#16a34a', color: '#fff', border: '1px solid #16a34a', borderRadius: 12, padding: '0.75rem 1.2rem', fontWeight: 700, fontSize: '1rem', cursor: saving ? 'not-allowed' : 'pointer', minWidth: 220 }}
