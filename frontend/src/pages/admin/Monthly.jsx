@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
+import { deleteFinanceRecord } from '../../services/financeRecordDelete'
 import { getCurrentWorkspaceId } from '../../services/workspaces'
 import { getMonthlyLoanCategory } from '../../services/collectionCategories'
 import SelectMenu from '../../components/SelectMenu'
@@ -1291,6 +1292,19 @@ function Monthly() {
       })
     }
   }
+
+  const removeMonthlyLoan = (loan) =>
+    deleteFinanceRecord({
+      loan,
+      t,
+      notify,
+      onDeleted: async () => {
+        if (String(editingFinanceId) === String(loan.id)) {
+          closeForm()
+        }
+        await loadMonthlyLoans()
+      }
+    })
 
   // Navigation state from a customer profile opens the form automatically.
   useEffect(() => {
@@ -3455,6 +3469,10 @@ function Monthly() {
                   <th>
                     {t('edit', 'Edit')}
                   </th>
+
+                  <th>
+                    {t('delete', 'Delete')}
+                  </th>
                 </tr>
               </thead>
 
@@ -3576,6 +3594,23 @@ function Monthly() {
                             {t(
                               'edit',
                               'Edit'
+                            )}
+                          </button>
+                        </td>
+
+                        <td>
+                          <button
+                            type="button"
+                            className="loan-list-delete-button"
+                            onClick={() =>
+                              removeMonthlyLoan(
+                                loan
+                              )
+                            }
+                          >
+                            {t(
+                              'delete',
+                              'Delete'
                             )}
                           </button>
                         </td>

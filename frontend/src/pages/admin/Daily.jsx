@@ -7,6 +7,7 @@ import {
 } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
+import { deleteFinanceRecord } from '../../services/financeRecordDelete'
 import { getCurrentWorkspaceId } from '../../services/workspaces'
 import { useMobileFormReveal } from '../../hooks/useMobileFormReveal'
 import { isValidPhone, normalizePhone } from '../../utils/phone'
@@ -613,6 +614,19 @@ function Daily() {
       behavior: 'smooth'
     })
   }
+
+  const removeDailyLoan = (loan) =>
+    deleteFinanceRecord({
+      loan,
+      t,
+      notify,
+      onDeleted: async () => {
+        if (String(editingFinanceId) === String(loan.id)) {
+          closeForm()
+        }
+        await loadDailyLoans()
+      }
+    })
 
   // =========================================
   // LOAD DEFAULT INTEREST FROM SETTINGS
@@ -2499,6 +2513,10 @@ function Daily() {
                   <th>
                     {t('edit', 'Edit')}
                   </th>
+
+                  <th>
+                    {t('delete', 'Delete')}
+                  </th>
                 </tr>
               </thead>
 
@@ -2614,6 +2632,23 @@ function Daily() {
                             {t(
                               'edit',
                               'Edit'
+                            )}
+                          </button>
+                        </td>
+
+                        <td>
+                          <button
+                            type="button"
+                            className="daily-list-delete-button"
+                            onClick={() =>
+                              removeDailyLoan(
+                                loan
+                              )
+                            }
+                          >
+                            {t(
+                              'delete',
+                              'Delete'
                             )}
                           </button>
                         </td>

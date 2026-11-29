@@ -390,6 +390,46 @@ test.describe('full app sweep - admin', () => {
     await expect(dialog).toHaveCount(0)
   })
 
+  test('live loan lists expose edit and delete actions', async () => {
+    let checkedRows = 0
+
+    for (const route of ['/daily', '/weekly', '/monthly', '/interest-only']) {
+      await page.goto(route)
+
+      await expect(
+        page.locator('table.daily-list-table, table.loan-list-table')
+      ).toBeVisible({ timeout: 15_000 })
+
+      const row = page.locator('tbody tr[data-finance-id]').first()
+      if ((await row.count()) === 0) continue
+
+      await expect(row.getByRole('button', { name: 'Edit' })).toBeVisible()
+      await expect(row.getByRole('button', { name: 'Delete' })).toBeVisible()
+      checkedRows += 1
+    }
+
+    test.skip(checkedRows === 0, 'No loan rows were available in the live lists.')
+  })
+
+  test('cancelling loan delete keeps the row', async () => {
+    await page.goto('/daily')
+    await expect(page.locator('table.daily-list-table')).toBeVisible({
+      timeout: 15_000
+    })
+
+    const row = page.locator('tbody tr[data-finance-id]').first()
+    test.skip((await row.count()) === 0, 'No loan rows were available in the live list.')
+
+    const financeId = await row.getAttribute('data-finance-id')
+    page.once('dialog', (dialog) => dialog.dismiss())
+
+    await row.getByRole('button', { name: 'Delete' }).click()
+
+    await expect(
+      page.locator(`tr[data-finance-id="${financeId}"]`)
+    ).toBeVisible()
+  })
+
   for (const type of ['daily', 'weekly', 'monthly', 'interest-only']) {
     test(`admin manage ${type} record`, async () => {
       const id = financeIds[type]

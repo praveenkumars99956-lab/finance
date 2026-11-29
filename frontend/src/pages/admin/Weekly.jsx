@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
+import { deleteFinanceRecord } from '../../services/financeRecordDelete'
 import { getCurrentWorkspaceId } from '../../services/workspaces'
 import { getWeeklyLoanCategory } from '../../services/collectionCategories'
 import { useToast } from '../../components/Toast'
@@ -582,6 +583,19 @@ function Weekly() {
       })
     }
   }
+
+  const removeWeeklyLoan = (loan) =>
+    deleteFinanceRecord({
+      loan,
+      t,
+      notify: (message, type) => showToast(message, type),
+      onDeleted: async () => {
+        if (String(editingFinanceId) === String(loan.id)) {
+          closeForm()
+        }
+        await loadWeeklyLoans()
+      }
+    })
 
   // =========================================
   // LOAD DEFAULT INTEREST RATE
@@ -2464,6 +2478,7 @@ function Weekly() {
                   <th>{t('pending', 'Pending')}</th>
                   <th>{t('status', 'Status')}</th>
                   <th>{t('edit', 'Edit')}</th>
+                  <th>{t('delete', 'Delete')}</th>
                 </tr>
               </thead>
 
@@ -2548,6 +2563,18 @@ function Weekly() {
                           }
                         >
                           {t('edit', 'Edit')}
+                        </button>
+                      </td>
+
+                      <td>
+                        <button
+                          type="button"
+                          className="loan-list-delete-button"
+                          onClick={() =>
+                            removeWeeklyLoan(loan)
+                          }
+                        >
+                          {t('delete', 'Delete')}
                         </button>
                       </td>
                     </tr>
