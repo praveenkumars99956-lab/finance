@@ -14,9 +14,7 @@ import {
   Receipt,
   Calendar,
   Check,
-  Sparkles,
-  MapPin,
-  Camera
+  Sparkles
 } from 'lucide-react'
 
 import { supabase } from '../../services/supabase'

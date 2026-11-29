@@ -8,8 +8,6 @@ import {
   Coins,
   Percent,
   Clock,
-  MapPin,
-  Camera,
   Save,
   RotateCcw,
   ArrowLeft,
