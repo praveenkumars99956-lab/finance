@@ -1,8 +1,8 @@
 # Summary loan flow
 
 The summary is **not** an always-visible form section. It is a modal portal that
-stays hidden until a user opens the **Edit** action for a line in one of these
-four lists:
+stays hidden until a user clicks a loan line or its **Edit** action in one of
+these four lists:
 
 - Daily (`daily`)
 - Weekly (`weekly`)
@@ -31,12 +31,16 @@ On mount, `financeId` is `null`, so no dialog is rendered. The former
 
 ### Visible state
 
-A document-level click listener only reacts to an **explicit trigger button**
-inside a supported row:
+A document-level click listener reacts to clicks inside a supported row. It
+opens for either the row's non-interactive area or the explicit Edit trigger,
+but it ignores other row controls such as Delete.
 
 ```jsx
 const LOAN_SUMMARY_TRIGGER_SELECTOR =
   '[data-loan-summary-trigger="true"]'
+
+const INTERACTIVE_SELECTOR =
+  'button, a, input, select, textarea, label, [contenteditable="true"]'
 
 const ALLOWED_LOAN_LIST_VALUES = new Set([
   'daily',
@@ -46,12 +50,7 @@ const ALLOWED_LOAN_LIST_VALUES = new Set([
 ])
 
 function handleClick(event) {
-  const trigger = event.target.closest(
-    LOAN_SUMMARY_TRIGGER_SELECTOR
-  )
-  if (!trigger) return
-
-  const row = trigger.closest('[data-finance-id]')
+  const row = event.target.closest('[data-finance-id]')
   if (!row) return
 
   const list = row.getAttribute('data-loan-list')
@@ -60,23 +59,40 @@ function handleClick(event) {
   const id = row.getAttribute('data-finance-id')
   if (!id) return
 
-  triggerRef.current = trigger
+  const explicitTrigger = event.target.closest(
+    LOAN_SUMMARY_TRIGGER_SELECTOR
+  )
+
+  if (
+    !explicitTrigger &&
+    event.target.closest(INTERACTIVE_SELECTOR)
+  ) {
+    return
+  }
+
+  event.preventDefault()
+  triggerRef.current =
+    explicitTrigger ||
+    row.querySelector(LOAN_SUMMARY_TRIGGER_SELECTOR) ||
+    null
   setFinanceId(id)
 }
 ```
 
 The flow is:
 
-1. Page renders list rows; `financeId === null`; no summary exists in the DOM.
-2. User clicks or keyboard-activates the row's **Edit** button.
+1. Page renders list rows; `financeId === null`; no dialog exists in the DOM.
+2. User clicks the row (for example a customer or amount cell) or the row's
+   **Edit** button.
 3. The row's `data-finance-id` is captured, its `data-loan-list` is validated,
    and `financeId` becomes that id.
 4. The portal renders above the app (`z-index: 2000`), loads the finance record,
    customer, category, and payments, then moves focus to the close button.
 5. Close button, backdrop click, or `Escape` sets `financeId` back to `null` and
-   restores focus to the Edit button that opened it.
+   restores focus to the row's Edit button.
 
-A plain click anywhere else in the row does **not** open the popup.
+Both the line click and the Edit action open the popup. Delete and other row
+controls keep their own behavior.
 
 ## 2. Data and props expectations
 
@@ -116,7 +132,7 @@ The lists are organized as `filteredDailyLoans`, `filteredWeeklyLoans`,
 `filteredMonthlyLoans`, and `filteredInterestOnlyLoans`, rendered as
 `table.daily-list-table` or `table.loan-list-table`.
 
-List membership is explicit in the DOM rather than inferred from a row click:
+List membership is explicit in the DOM rather than inferred from a row id:
 
 ```jsx
 <tr data-finance-id={loan.id} data-loan-list="daily">
@@ -145,14 +161,14 @@ Files changed:
 
 | File | Change |
 |---|---|
-| `frontend/src/components/LoanSummaryOverlay.jsx` | Replaced generic `[data-finance-id]` row-click opening with scoped edit-trigger opening; added focus restoration. |
+| `frontend/src/components/LoanSummaryOverlay.jsx` | Opens from supported row clicks or scoped Edit triggers; ignores other interactive row controls; restores focus to Edit. |
 | `frontend/src/pages/admin/Daily.jsx` | Removed always-visible summary; tagged row and Edit button. |
 | `frontend/src/pages/admin/Weekly.jsx` | Removed always-visible summary; tagged row and Edit button. |
 | `frontend/src/pages/admin/Monthly.jsx` | Removed always-visible summary; tagged row and Edit button. |
 | `frontend/src/pages/admin/InterestOnly.jsx` | Removed always-visible summary; removed unused `summaryTotal`; tagged row and Edit button. |
-| `frontend/src/components/LoanSummaryOverlay.test.jsx` | Covers hidden default, row-click rejection, scoped edit opening, focus, and unsupported lists. |
-| `frontend/e2e/full-app.spec.js` | Updated the live-loan summary test to open through keyboard-activated Edit. |
-| `frontend/src/index.css` | Updated the overlay comment to describe the new trigger. |
+| `frontend/src/components/LoanSummaryOverlay.test.jsx` | Covers hidden default, row-click opening, Edit opening, Delete rejection, focus, and unsupported lists. |
+| `frontend/e2e/full-app.spec.js` | Covers live-row opening by line click and by keyboard-activated Edit. |
+| `frontend/src/index.css` | Updated the overlay comment to describe both triggers. |
 | `docs/summary-loan-flow.md` | This document. |
 
 Hiding the summary by default is simply the initial `null` id plus the early
@@ -173,26 +189,30 @@ return createPortal(
 )
 ```
 
-The scoped conditions are the trigger selector plus the row list allowlist. A
-button without `data-loan-summary-trigger="true"`, a row without
-`data-finance-id`, or a row whose `data-loan-list` is outside the four allowed
-values is ignored.
+The row/list allowlist prevents unrelated rows from opening the popup. The
+interactive-element check prevents Delete, links, inputs, and other controls in
+the row from opening it. The Edit button is explicitly allowed by
+`data-loan-summary-trigger="true"`.
 
 ## 4. Edge cases and accessibility
 
+- **Line click:** clicking a non-interactive cell inside a supported row opens
+  the popup.
 - **Keyboard activation:** the trigger is a native `<button type="button">`.
-  Browsers synthesize a `click` from `Enter` and `Space`, so the document click
-  listener handles keyboard and pointer input with one code path. No separate
-  `keydown` handler is needed for the trigger.
+  Browsers synthesize a `click` from `Enter` and `Space`, so keyboard users can
+  open the same dialog through **Edit**. The row itself is not made focusable.
 - **Focus on open:** after the portal renders, focus moves to the close button.
   The dialog has `role="dialog"`, `aria-modal="true"`, and an
   `aria-labelledby` pointing at the visible title.
-- **Focus on close:** the originating Edit button is stored in `triggerRef`.
-  Closing via the button, backdrop, or `Escape` restores focus to it.
-- **Body scroll:** `document.body.style.overflow = 'hidden'` while open and the
-  previous value is restored on cleanup.
+- **Focus on close:** `triggerRef` stores the clicked Edit button, or the row's
+  Edit button when the line itself was clicked. Closing via the button,
+  backdrop, or `Escape` restores focus to it.
+- **Other row controls:** Delete and other interactive elements are ignored, so
+  they keep their existing behavior.
 - **Unknown or foreign rows:** rows outside the four supported lists cannot
   open the popup even if they expose a `data-finance-id`.
+- **Body scroll:** `document.body.style.overflow = 'hidden'` while open and the
+  previous value is restored on cleanup.
 - **Concurrent loads:** if the id changes before the previous load completes,
   the old effect cancels its state updates.
 
@@ -203,28 +223,27 @@ values is ignored.
 1. Load `/daily`, `/weekly`, `/monthly`, and `/interest-only`.
 2. Confirm no "Loan Summary" section is visible on initial load or while
    creating a new loan.
-3. Click a loan cell (not Edit) in each list. Confirm no dialog appears.
-4. Click **Edit** in each list. Confirm the full summary dialog appears above
-   the page with customer, loan facts, and payment history.
-5. Press `Tab` from a focused Edit button and press `Enter`. Confirm the same
-   dialog opens and focus moves to the close button.
+3. Click a loan cell in each list. Confirm the full summary dialog appears with
+   customer, loan facts, and payment history.
+4. Click **Delete** in a row. Confirm the summary does not open.
+5. Focus **Edit** and press `Enter`. Confirm the same dialog opens.
 6. Press `Escape`, click the close button, and click the backdrop. Confirm the
    dialog closes, body scrolling resumes, and focus returns to Edit.
-7. Confirm Delete and other row controls do not open the summary.
+7. Confirm rows on other pages do not open the summary.
 
 ### Automated tests
 
 `LoanSummaryOverlay.test.jsx` covers:
 
 - initial hidden state;
-- generic loan-line clicks being ignored;
-- scoped Edit button opening the summary with derived values;
-- close-button focus on open and Edit-button focus restoration on `Escape`;
+- row-click opening with derived values and focus restoration;
+- scoped Edit button opening;
+- Delete and other non-trigger row buttons being ignored;
 - buttons without the trigger marker being ignored;
 - rows outside the four supported lists being ignored.
 
-`full-app.spec.js` covers the live-row flow: a plain cell click does not open
-the dialog, then keyboard-activated Edit does, and `Escape` restores focus.
+`full-app.spec.js` covers the live-row flow: a cell click opens the dialog,
+`Escape` restores focus to Edit, then Edit opens it again.
 
 Run:
 

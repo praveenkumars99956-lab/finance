@@ -373,23 +373,26 @@ test.describe('full app sweep - admin', () => {
     })
   })
 
-  test('editing a live loan line opens the full loan summary', async () => {
+  test('clicking a live loan line or its Edit action opens the full loan summary', async () => {
     await page.goto('/daily')
 
     const row = page.locator('tr[data-finance-id]').first()
     test.skip((await row.count()) === 0, 'No loan rows were available in the live list.')
 
-    await row.locator('td').first().click()
-    await expect(page.getByRole('dialog', { name: /loan summary/i })).toHaveCount(0)
-
     const editButton = row.getByRole('button', { name: 'Edit' })
-    await editButton.focus()
-    await page.keyboard.press('Enter')
-
     const dialog = page.getByRole('dialog', { name: /loan summary/i })
+
+    await row.locator('td').first().click()
     await expect(dialog).toBeVisible()
     await expect(dialog).toContainText('EMI / Installment')
     await expect(dialog).toContainText('Payment History')
+
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await expect(editButton).toBeFocused()
+
+    await editButton.click()
+    await expect(dialog).toBeVisible()
 
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)

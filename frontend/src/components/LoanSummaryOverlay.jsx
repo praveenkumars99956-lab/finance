@@ -18,6 +18,9 @@ import {
 const LOAN_SUMMARY_TRIGGER_SELECTOR =
   '[data-loan-summary-trigger="true"]'
 
+const INTERACTIVE_SELECTOR =
+  'button, a, input, select, textarea, label, [contenteditable="true"]'
+
 const ALLOWED_LOAN_LIST_VALUES = new Set([
   'daily',
   'weekly',
@@ -70,12 +73,7 @@ export default function LoanSummaryOverlay() {
       if (event.defaultPrevented) return
       if (!(event.target instanceof Element)) return
 
-      const trigger = event.target.closest(
-        LOAN_SUMMARY_TRIGGER_SELECTOR
-      )
-      if (!trigger) return
-
-      const row = trigger.closest('[data-finance-id]')
+      const row = event.target.closest('[data-finance-id]')
       if (!row) return
 
       const list = row.getAttribute('data-loan-list')
@@ -84,8 +82,25 @@ export default function LoanSummaryOverlay() {
       const id = row.getAttribute('data-finance-id')
       if (!id) return
 
+      const explicitTrigger = event.target.closest(
+        LOAN_SUMMARY_TRIGGER_SELECTOR
+      )
+
+      // A row click opens the summary, but other row controls such as Delete
+      // must keep their own behavior. The Edit button is allowed because it is
+      // the explicit summary trigger.
+      if (
+        !explicitTrigger &&
+        event.target.closest(INTERACTIVE_SELECTOR)
+      ) {
+        return
+      }
+
       event.preventDefault()
-      triggerRef.current = trigger
+      triggerRef.current =
+        explicitTrigger ||
+        row.querySelector(LOAN_SUMMARY_TRIGGER_SELECTOR) ||
+        null
       setFinanceId(id)
     }
 

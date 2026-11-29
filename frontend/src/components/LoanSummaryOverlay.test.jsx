@@ -77,7 +77,11 @@ vi.mock('react-i18next', () => {
   }
 })
 
-function LoanRow({ list = 'daily', withTrigger = true }) {
+function LoanRow({
+  list = 'daily',
+  withTrigger = true,
+  withDelete = false
+}) {
   const triggerProps = withTrigger
     ? { 'data-loan-summary-trigger': 'true' }
     : {}
@@ -92,6 +96,11 @@ function LoanRow({ list = 'daily', withTrigger = true }) {
               Edit
             </button>
           </td>
+          {withDelete && (
+            <td>
+              <button type="button">Delete</button>
+            </td>
+          )}
         </tr>
       </tbody>
     </table>
@@ -103,7 +112,7 @@ describe('LoanSummaryOverlay', () => {
     document.body.style.overflow = ''
   })
 
-  it('stays hidden and ignores generic loan line clicks', () => {
+  it('opens the full snapshot from a loan line click and restores focus to Edit', async () => {
     render(
       <>
         <LoanRow />
@@ -112,23 +121,9 @@ describe('LoanSummaryOverlay', () => {
     )
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-
-    fireEvent.click(screen.getByText(/daily loan line/i))
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  })
-
-  it('opens the full snapshot from a scoped Edit action and restores focus', async () => {
-    render(
-      <>
-        <LoanRow />
-        <LoanSummaryOverlay />
-      </>
-    )
 
     const editButton = screen.getByRole('button', { name: 'Edit' })
-    editButton.focus()
-    fireEvent.click(editButton)
+    fireEvent.click(screen.getByText(/daily loan line/i))
 
     const dialog = await screen.findByRole('dialog', { name: /loanSummary/i })
     const summary = within(dialog)
@@ -152,6 +147,43 @@ describe('LoanSummaryOverlay', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
+  it('also opens from the scoped Edit action', async () => {
+    render(
+      <>
+        <LoanRow />
+        <LoanSummaryOverlay />
+      </>
+    )
+
+    const editButton = screen.getByRole('button', { name: 'Edit' })
+    editButton.focus()
+    fireEvent.click(editButton)
+
+    const dialog = await screen.findByRole('dialog', { name: /loanSummary/i })
+
+    expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(editButton).toHaveFocus()
+  })
+
+  it('ignores Delete and other non-trigger row buttons', () => {
+    render(
+      <>
+        <LoanRow withDelete />
+        <LoanSummaryOverlay />
+      </>
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('does not open when the Edit button is not a summary trigger', () => {
     render(
       <>
@@ -173,7 +205,7 @@ describe('LoanSummaryOverlay', () => {
       </>
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    fireEvent.click(screen.getByText(/daily loan line/i))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
