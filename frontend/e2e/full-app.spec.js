@@ -428,6 +428,7 @@ test.describe('full app sweep - admin', () => {
       test.skip((await deleteButton.count()) === 0, `No rows were available on ${route}.`)
 
       await expect(deleteButton).toBeVisible()
+      await expect(deleteButton).toHaveClass(/record-payment-button/)
       await expect(deleteButton).toHaveClass(/table-delete-button/)
     })
   }

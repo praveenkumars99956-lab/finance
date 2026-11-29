@@ -9,8 +9,8 @@ cells:
 | Assignment List | `/assignments` | `Delete` | Confirms, hard-deletes the assignment, reloads, audits, and notifies. |
 | Settlement History | `/settlements` | `Delete` | Confirms, hard-deletes the settlement row, reloads totals/history, audits, and notifies. |
 
-All three controls use the shared `.table-delete-button` style so the danger
-action is visually distinct from `Edit`.
+All three controls use `.record-payment-button` for the same size and spacing
+as `Edit`, plus `.table-delete-button` for the destructive colors.
 
 On Agent List the visible label and accessible name are `Delete` for every row.
 Agents with `auth_user_id` are still soft-deactivated because removing the auth

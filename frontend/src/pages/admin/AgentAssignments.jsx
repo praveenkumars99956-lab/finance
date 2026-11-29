@@ -1072,7 +1072,7 @@ function AgentAssignments() {
 
                           <button
                             type="button"
-                            className="table-delete-button"
+                            className="record-payment-button table-delete-button"
                             aria-label={t('delete')}
                             onClick={() =>
                               deleteAssignment(

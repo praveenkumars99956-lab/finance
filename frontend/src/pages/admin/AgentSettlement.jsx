@@ -1268,7 +1268,7 @@ function AgentSettlement() {
 
                         <button
                           type="button"
-                          className="table-delete-button"
+                          className="record-payment-button table-delete-button"
                           onClick={() =>
                             deleteSettlement(
                               settlement
