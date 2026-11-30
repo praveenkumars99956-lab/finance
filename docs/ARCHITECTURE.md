@@ -275,7 +275,9 @@ matches the stored outstanding balance. "Already Paid" on a create form is
 informational and is never scheduled twice. The guarded generators, reset RPCs,
 and the idempotent reconciliation of unposted schedules live in
 `20261130140000_normalize_schedule_balance_basis.sql`; loans with posted
-collections are left untouched.
+collections are left untouched. Older projects may carry `void`-returning
+schedule stubs, so the migrations drop those signatures before recreating them
+with a `jsonb` result.
 
 ### Balance invariant checks
 
@@ -319,11 +321,10 @@ long-open dashboard reconciles with the primary without a socket.
    ```bash
    supabase db push
    ```
-   The balance-consistency set (`20261130130000`–`20261130150000`) is staged but
-   intentionally not applied until the 2026-12-01 maintenance window. Apply the
-   whole set together, then run
-   `select public.finance_check_balance_invariants();` as an admin and review the
-   violation counts before enabling further balance work.
+   The balance-consistency set (`20261130130000`–`20261130150000`) was applied in
+   the 2026-11-30 maintenance pass. For a fresh project, apply the whole set
+   together, then run `select public.finance_check_balance_invariants();` as an
+   admin and review the violation counts before enabling further balance work.
 3. **Seed role bindings** for the first administrators (SQL in section 3).
 4. **Build images** with the production environment:
    ```bash
