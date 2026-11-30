@@ -104,6 +104,25 @@ export function resolveAccess(user, profileRole = null, serverRole = null, confi
   const normalizedServerRole = normalizeRole(serverRole)
   const emailBinding = getEmailBinding(email, config)
 
+  // An explicit server answer is authoritative. current_user_role() fails
+  // closed to 'client' when there is no active binding, so a non-privileged
+  // server role must deny access instead of falling back to a stale profile
+  // role. A null/undefined serverRole means the RPC was unavailable and keeps
+  // the legacy profile/email-binding fallback working.
+  const serverAnswered = serverRole !== null && serverRole !== undefined && String(serverRole).trim() !== ''
+  if (serverAnswered && !normalizedServerRole) {
+    return {
+      role: null,
+      email,
+      source: 'server',
+      profileRole: normalizedProfileRole,
+      serverRole: String(serverRole).trim().toLowerCase(),
+      emailBinding,
+      conflict: false,
+      reason: 'server reported a non-privileged role'
+    }
+  }
+
   let role = normalizedServerRole || normalizedProfileRole || readClaimedRole(user) || null
   let source = normalizedServerRole
     ? 'server'

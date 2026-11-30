@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
-import { resolveAccess } from '../../services/rbac'
+import { resolveAccessForUser } from '../../services/access'
 import { bootstrapAppSession } from '../../services/jwtSession'
 
 function Login() {
@@ -80,26 +80,23 @@ function Login() {
       }
 
       // =========================================
-      // GET USER PROFILE / ROLE
+      // GET PROFILE / AUTHORITATIVE ROLE
       // =========================================
 
+      // The route guard resolves access the same way. In particular, a
+      // fail-closed current_user_role() ('client') is honoured here instead of
+      // letting a stale profiles.role grant a login that the database denies
+      // on the first query.
       const {
-        data: profile,
-        error: profileError
-      } = await supabase
-        .from('profiles')
-        .select(`
-          id,
-          full_name,
-          role
-        `)
-        .eq('id', user.id)
-        .single()
+        profile,
+        access,
+        error: accessError
+      } = await resolveAccessForUser(user)
 
-      if (profileError) {
+      if (accessError) {
         console.error(
           'PROFILE ERROR:',
-          profileError
+          accessError
         )
 
         await supabase.auth.signOut({ scope: 'local' })
@@ -121,20 +118,14 @@ function Login() {
         return
       }
 
-      // =========================================
-      // NORMALIZE ROLE
-      // =========================================
-
       const profileRole = String(
         profile.role || ''
       )
         .trim()
         .toLowerCase()
 
-      // Email bindings (VITE_ADMIN_EMAILS / VITE_AGENT_EMAILS) override a
-      // stale profile role. A conflict is denied rather than silently merged.
-      const access = resolveAccess(user, profileRole)
-
+      // Email bindings override a stale profile role only when the server
+      // role is unavailable. A conflict is denied rather than silently merged.
       if (access.conflict && access.role !== profileRole) {
         setDetectedRole(access.role)
         setErrorMessage('accountRoleMismatchRole')
@@ -142,7 +133,9 @@ function Login() {
         return
       }
 
-      const role = access.role || profileRole
+      // resolveAccess already folds the profile role in as a fallback, so the
+      // resolved role is authoritative (null when the server said 'client').
+      const role = access.role
 
       // The selector expresses login intent; the verified role authorizes access.
       if (role !== selectedRole) {

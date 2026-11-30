@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   canAccessPath,
@@ -24,6 +27,14 @@ describe('resolveAccess', () => {
     const access = resolveAccess(user('owner@example.com'), 'agent', 'admin', config)
     expect(access.role).toBe('admin')
     expect(access.source).toBe('server')
+  })
+
+  it('denies when the server explicitly reports a non-privileged role', () => {
+    const access = resolveAccess(user('stale@example.com'), 'agent', 'client', config)
+    expect(access.role).toBe(null)
+    expect(access.source).toBe('server')
+    expect(access.serverRole).toBe('client')
+    expect(access.conflict).toBe(false)
   })
 
   it('lets an email binding override a stale profile role', () => {
@@ -93,5 +104,21 @@ describe('getDefaultPath', () => {
     expect(getDefaultPath('admin')).toBe('/admin')
     expect(getDefaultPath('agent')).toBe('/agent')
     expect(getDefaultPath(null)).toBe('/')
+  })
+})
+
+describe('login access wiring', () => {
+  const here = path.dirname(fileURLToPath(import.meta.url))
+  const loginSource = readFileSync(
+    path.join(here, '../pages/auth/Login.jsx'),
+    'utf8'
+  )
+
+  it('uses the shared server-aware access resolver', () => {
+    expect(loginSource).toMatch(
+      /import \{ resolveAccessForUser \} from '\.\.\/\.\.\/services\/access'/
+    )
+    expect(loginSource).toMatch(/resolveAccessForUser\(user\)/)
+    expect(loginSource).not.toMatch(/resolveAccess\(/)
   })
 })
