@@ -1,6 +1,5 @@
 import { formatMoney as formatMoneyValue } from '../../utils/money'
 import { normalizeFinanceType } from '../../utils/financeType'
-import { toDateKey } from '../../utils/reportFilters'
 import { notify } from '../../utils/notify'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -18,6 +17,11 @@ import {
   ChevronRight
 } from 'lucide-react'
 import { supabase } from '../../services/supabase'
+import {
+  getOverdueStatus,
+  loadOverdueFlags,
+  sumStoredOutstanding
+} from '../../services/loanBalances'
 import SelectMenu from '../../components/SelectMenu'
 
 function Pending() {
@@ -31,8 +35,9 @@ function Pending() {
   const [typeFilter, setTypeFilter] = useState('all')
   const [search, setSearch] = useState('')
 
-  // Settings
+  // Settings and DB-owned overdue status
   const [overdueGraceDays, setOverdueGraceDays] = useState(0)
+  const [overdueFlags, setOverdueFlags] = useState({})
 
   useEffect(() => {
     loadPageData()
@@ -57,6 +62,7 @@ function Pending() {
     }
 
     await loadSettings()
+    await loadStatusFlags()
     await loadPendingRecords()
 
     setLoading(false)
@@ -81,6 +87,11 @@ function Pending() {
     if (data) {
       setOverdueGraceDays(Number(data.overdue_grace_days || 0))
     }
+  }
+
+  const loadStatusFlags = async () => {
+    const { flags } = await loadOverdueFlags()
+    setOverdueFlags(flags)
   }
 
   // =========================================
@@ -128,22 +139,11 @@ function Pending() {
   // STATUS CHECK WITH GRACE DAYS
   // =========================================
 
-  const getStatus = (record) => {
-    const dueDateKey = toDateKey(record.next_due_date)
-    if (!dueDateKey) return 'pending'
-
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-
-    const dueDate = new Date(`${dueDateKey}T00:00:00`)
-    if (Number.isNaN(dueDate.getTime())) return 'pending'
-
-    const graceLimit = new Date(dueDate)
-    graceLimit.setDate(graceLimit.getDate() + Number(overdueGraceDays || 0))
-
-    if (today > graceLimit) return 'overdue'
-    return 'pending'
-  }
+  const getStatus = (record) => getOverdueStatus(
+    record,
+    overdueGraceDays,
+    overdueFlags[String(record.id)]
+  )
 
   const formatMoney = (value) => formatMoneyValue(value, i18n.resolvedLanguage)
 
@@ -191,13 +191,13 @@ function Pending() {
 
       return matchesSearch && matchesStatus && matchesType
     })
-  }, [records, statusFilter, typeFilter, search, overdueGraceDays])
+  }, [records, statusFilter, typeFilter, search, overdueGraceDays, overdueFlags])
 
   const pendingRecords = records.filter((r) => getStatus(r) === 'pending')
   const overdueRecords = records.filter((r) => getStatus(r) === 'overdue')
 
-  const totalOutstanding = records.reduce((sum, r) => sum + Number(r.pending || 0), 0)
-  const overdueAmount = overdueRecords.reduce((sum, r) => sum + Number(r.pending || 0), 0)
+  const totalOutstanding = sumStoredOutstanding(records)
+  const overdueAmount = sumStoredOutstanding(overdueRecords)
 
   const openFinance = (record) => {
     switch (normalizeFinanceType(record.finance_type)) {

@@ -14,25 +14,9 @@ import { loadAccessContext } from '../../services/access'
 import { EvidenceHistory } from '../../components/CollectionEvidence'
 import CalendarDatePicker from '../../components/CalendarDatePicker'
 import {
-  getInterestOnlyBalance,
-  getInterestOnlyInterestDue
-} from '../../services/interestOnly'
-
-function getPendingForDate(finance, date) {
-  if (normalizeFinanceType(finance?.finance_type) === 'interest_only') {
-    return getInterestOnlyBalance(finance, date)
-  }
-
-  return Number(finance?.pending || 0)
-}
-
-function getPaymentLimitForDate(finance, date) {
-  if (normalizeFinanceType(finance?.finance_type) === 'interest_only') {
-    return getInterestOnlyInterestDue(finance, date)
-  }
-
-  return getPendingForDate(finance, date)
-}
+  getBalanceForDate,
+  getPaymentLimitForDate
+} from '../../services/loanBalances'
 
 function getLocalDate() {
   const date = new Date()
@@ -68,6 +52,7 @@ function AgentCollection() {
 
   const [finance, setFinance] = useState(null)
   const [payments, setPayments] = useState([])
+  const [adjustments, setAdjustments] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [currentAgent, setCurrentAgent] = useState(null)
@@ -159,12 +144,43 @@ function AgentCollection() {
     if (assignmentError || !hasTypeAssignment) {
       throw new Error(t('collectionAssignmentInactive'))
     }
-    return { user, agent, record }
+
+    // Interest-only balances are date-aware and ledger-derived. Read the same
+    // tables used by the admin screen before showing or validating a limit.
+    const [{ data: paymentData, error: paymentError }, { data: adjustmentData, error: adjustmentError }] = await Promise.all([
+      supabase
+        .from('finance_payments')
+        .select('*')
+        .eq('finance_record_id', recordId)
+        .order('payment_date', { ascending: false })
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('finance_principal_adjustments')
+        .select('*')
+        .eq('finance_record_id', recordId)
+        .order('adjustment_date', { ascending: false })
+        .order('created_at', { ascending: false })
+    ])
+    if (paymentError) throw paymentError
+    // Agents do not have RLS access to principal adjustments. Treat a denied
+    // read as "no adjustments" rather than blocking collections.
+    if (adjustmentError) {
+      console.error('Principal adjustment load error:', adjustmentError)
+    }
+
+    return {
+      user,
+      agent,
+      record,
+      payments: paymentData || [],
+      adjustments: adjustmentError ? [] : (adjustmentData || [])
+    }
   }
 
   const denyCollectionAccess = (error) => {
     setFinance(null)
     setPayments([])
+    setAdjustments([])
     setCurrentAgent(null)
     console.error('COLLECTION ACCESS ERROR:', error)
     notify(error?.message || t('unableVerifyCollectionAccess'))
@@ -176,23 +192,17 @@ function AgentCollection() {
     setLoading(true)
     setFinance(null)
     setPayments([])
+    setAdjustments([])
     setCurrentAgent(null)
     try {
-      const { agent, record } = await verifyCollectionAccess(financeId)
+      const { agent, record, payments: paymentData, adjustments: adjustmentData } =
+        await verifyCollectionAccess(financeId)
       if (version !== loadVersion.current) return
-
-      const { data: paymentData, error: paymentError } = await supabase
-        .from('finance_payments')
-        .select('*')
-        .eq('finance_record_id', financeId)
-        .order('payment_date', { ascending: false })
-        .order('created_at', { ascending: false })
-      if (version !== loadVersion.current) return
-      if (paymentError) throw paymentError
 
       setCurrentAgent(agent)
       setFinance(record)
-      setPayments(paymentData || [])
+      setPayments(paymentData)
+      setAdjustments(adjustmentData)
     } catch (error) {
       if (version === loadVersion.current) denyCollectionAccess(error)
     } finally {
@@ -266,7 +276,12 @@ function AgentCollection() {
   // =========================================
 
   const getCollectionStatus = () => {
-    const pending = getPendingForDate(finance, paymentDate)
+    const pending = getBalanceForDate(
+      finance,
+      paymentDate,
+      payments,
+      adjustments
+    )
 
     const paid =
       Number(
@@ -318,7 +333,12 @@ function AgentCollection() {
     const amount =
       Number(paymentAmount)
 
-    const paymentLimit = getPaymentLimitForDate(finance, submittedPaymentDate)
+    const paymentLimit = getPaymentLimitForDate(
+      finance,
+      submittedPaymentDate,
+      payments,
+      adjustments
+    )
 
     // =========================================
     // BASIC VALIDATION
@@ -386,7 +406,12 @@ function AgentCollection() {
         denyCollectionAccess(accessError)
         return
       }
-      const verifiedPaymentLimit = getPaymentLimitForDate(access.record, submittedPaymentDate)
+      const verifiedPaymentLimit = getPaymentLimitForDate(
+        access.record,
+        submittedPaymentDate,
+        access.payments,
+        access.adjustments
+      )
       if (normalizeFinanceType(access.record.finance_type) !==
             normalizeFinanceType(finance.finance_type) ||
           amount > verifiedPaymentLimit) {
@@ -524,8 +549,18 @@ function AgentCollection() {
   const financeType = normalizeFinanceType(finance.finance_type)
   const isInterestOnlyLoan = financeType === 'interest_only'
 
-  const pendingForDate = getPendingForDate(finance, paymentDate)
-  const paymentLimitForDate = getPaymentLimitForDate(finance, paymentDate)
+  const pendingForDate = getBalanceForDate(
+    finance,
+    paymentDate,
+    payments,
+    adjustments
+  )
+  const paymentLimitForDate = getPaymentLimitForDate(
+    finance,
+    paymentDate,
+    payments,
+    adjustments
+  )
   const paidAmount = getCollectedAmount(finance, payments)
   const totalAmount = paidAmount + pendingForDate
   const principalAmount = Number(finance.principal_amount ?? finance.amount ?? 0)

@@ -5,6 +5,11 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
 import { filterAssignedFinance } from '../../services/agentAssignments'
+import {
+  isOverdue,
+  loadOverdueFlags,
+  sumStoredOutstanding
+} from '../../services/loanBalances'
 
 function AgentPending() {
   const navigate = useNavigate()
@@ -14,6 +19,7 @@ function AgentPending() {
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [overdueFlags, setOverdueFlags] = useState({})
 
   useEffect(() => {
     loadPendingCollections()
@@ -27,6 +33,9 @@ function AgentPending() {
     setLoading(true)
 
     try {
+      const { flags } = await loadOverdueFlags()
+      setOverdueFlags(flags)
+
       // =====================================
       // LOGIN SESSION
       // =====================================
@@ -345,23 +354,8 @@ function AgentPending() {
   // OVERDUE CHECK
   // =========================================
 
-  const isOverdue = (record) => {
-    if (!record.next_due_date) {
-      return false
-    }
-
-    const dueDate =
-      String(
-        record.next_due_date
-      ).split('T')[0]
-
-    const today =
-      new Date()
-        .toISOString()
-        .split('T')[0]
-
-    return dueDate < today
-  }
+  const isRecordOverdue = (record) =>
+    isOverdue(record, 0, overdueFlags[String(record.id)])
 
   // =========================================
   // SEARCH
@@ -406,20 +400,12 @@ function AgentPending() {
   // SUMMARY
   // =========================================
 
-  const totalPending =
-    records.reduce(
-      (total, record) =>
-        total +
-        Number(
-          record.pending || 0
-        ),
-      0
-    )
+  const totalPending = sumStoredOutstanding(records)
 
   const overdueCount =
     records.filter(
       (record) =>
-        isOverdue(record)
+        isRecordOverdue(record)
     ).length
 
   // =========================================
@@ -653,7 +639,7 @@ function AgentPending() {
                         t('notAssigned')
 
                       const overdue =
-                        isOverdue(record)
+                        isRecordOverdue(record)
 
                       const paid =
                         Number(

@@ -235,6 +235,24 @@ Route analytical reads to a replica, never financial writes. A read replica may
 lag; the API must perform read-your-writes checks on the primary after a
 mutation, or wait for the replica LSN.
 
+### Balance semantics
+
+All balance consumers go through `frontend/src/services/loanBalances.js`:
+
+- Scheduled loans display and cap collections at stored `pending`.
+- Interest-only loans use a date-aware replay of `finance_payments` and
+  `finance_principal_adjustments`. Never call the replay helper without the
+  ledger: a list that has not loaded payments must keep showing stored
+  `pending` instead of inflating the loan back to its original principal.
+- Interest-only collections are capped by interest due, not `principal +
+  interest`; the principal is held until an explicit adjustment/payoff.
+- Pending/overdue status comes from `finance_account_status.is_overdue`, loaded
+  once per page by `loadOverdueFlags()`. The local due-date + grace-days
+  calculation is only a fallback for projects without that view.
+- Loan edit forms must re-read the stored record at submit time. If a posted
+  collection exists, balance-defining fields are locked and the stale form is
+  discarded; Daily edits abort entirely because they rewrite the whole plan.
+
 ---
 
 ## 5. What "zero lag / real-time" means here

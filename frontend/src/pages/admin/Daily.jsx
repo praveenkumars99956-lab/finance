@@ -26,6 +26,38 @@ import {
   useLoanCreationEvidence
 } from '../../components/LoanCreationEvidence'
 
+// Mirror Weekly/Monthly: prefer the authoritative RPC and fall back to a
+// ledger read plus stored totals on older projects.
+async function checkPostedPayments(recordId, storedRecord) {
+  const result = await supabase.rpc('finance_has_posted_payments', {
+    p_finance_record_id: recordId
+  })
+
+  if (!result.error || result.error.code !== 'PGRST202') {
+    return {
+      hasPayments: Boolean(result.data),
+      error: result.error || null
+    }
+  }
+
+  const ledger = await supabase
+    .from('finance_payments')
+    .select('id')
+    .eq('finance_record_id', recordId)
+    .limit(1)
+
+  const totalsHavePayments =
+    Number(storedRecord?.principal_paid || 0) > 0 ||
+    Number(storedRecord?.interest_paid || 0) > 0
+
+  return {
+    hasPayments:
+      (!ledger.error && Boolean(ledger.data?.length)) ||
+      totalsHavePayments,
+    error: ledger.error && !totalsHavePayments ? ledger.error : null
+  }
+}
+
 function Daily() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -71,6 +103,7 @@ function Daily() {
   // Refs guard effects while a loaded loan is being placed into the form.
   const editingFinanceIdRef = useRef(null)
   const skipLoadedValueEffects = useRef(false)
+  const editingOriginalPaidRef = useRef(0)
 
   // Bumping this on every Edit guarantees the one-shot guard is cleared even
   // when the same row is clicked again and no other state actually changes.
@@ -503,6 +536,7 @@ function Daily() {
   const resetForm = () => {
     editingFinanceIdRef.current = null
     skipLoadedValueEffects.current = false
+    editingOriginalPaidRef.current = 0
     setEditingFinanceId(null)
     setEditingCustomer(null)
     setCreatedCustomer(null)
@@ -551,6 +585,7 @@ function Daily() {
 
   const editDailyLoan = (loan) => {
     editingFinanceIdRef.current = loan.id
+    editingOriginalPaidRef.current = Number(loan.paid || 0)
     skipLoadedValueEffects.current = true
     setEditLoadVersion((version) => version + 1)
 
@@ -1142,6 +1177,76 @@ function Daily() {
       try {
         setSaving(true)
 
+        // Daily edits rewrite amount, pending and schedule dates. Re-read the
+        // stored record at submit time so a collection posted after the list
+        // loaded cannot be silently overwritten by a stale edit.
+        const isEditingAtSubmit = Boolean(editingFinanceId)
+        let freshRecord = null
+
+        if (isEditingAtSubmit) {
+          const {
+            data: latestRecord,
+            error: latestRecordError
+          } = await supabase
+            .from('finance_records')
+            .select(
+              'id, paid, principal_paid, interest_paid, pending, loan_status, next_due_date'
+            )
+            .eq('id', editingFinanceId)
+            .single()
+
+          if (
+            String(editingFinanceIdRef.current) !==
+              String(editingFinanceId)
+          ) {
+            return
+          }
+
+          if (latestRecordError || !latestRecord?.id) {
+            console.error(latestRecordError)
+            notify(t('collectionFinanceChanged'))
+            closeForm()
+            await loadDailyLoans()
+            return
+          }
+
+          if (
+            Number(latestRecord.paid || 0) !==
+              editingOriginalPaidRef.current
+          ) {
+            notify(t('collectionFinanceChanged'))
+            closeForm()
+            await loadDailyLoans()
+            return
+          }
+
+          const paymentCheck = await checkPostedPayments(
+            editingFinanceId,
+            latestRecord
+          )
+
+          if (
+            String(editingFinanceIdRef.current) !==
+              String(editingFinanceId)
+          ) {
+            return
+          }
+
+          if (paymentCheck.error) {
+            notify(t('paymentStatusCheckFailed'))
+            return
+          }
+
+          if (paymentCheck.hasPayments) {
+            notify(t('collectionFinanceChanged'))
+            closeForm()
+            await loadDailyLoans()
+            return
+          }
+
+          freshRecord = latestRecord
+        }
+
         let financeCustomer = activeCustomer
         let financeCustomerDbId = activeCustomerDbId
 
@@ -1196,27 +1301,18 @@ function Daily() {
         const financeId =
           generateFinanceId()
 
-        const isEditing =
-          Boolean(editingFinanceId)
-
-        const editingRecord = isEditing
-          ? dailyLoans.find(
-              (loan) =>
-                String(loan.id) ===
-                String(editingFinanceId)
-            )
-          : null
+        const isEditing = isEditingAtSubmit
 
         const paidSoFar = Number(
-          editingRecord?.paid || 0
+          freshRecord?.paid || 0
         )
 
         const principalPaidSoFar = Number(
-          editingRecord?.principal_paid || 0
+          freshRecord?.principal_paid || 0
         )
 
         const interestPaidSoFar = Number(
-          editingRecord?.interest_paid || 0
+          freshRecord?.interest_paid || 0
         )
 
         console.log(
@@ -1522,7 +1618,7 @@ function Daily() {
               'Daily Loan {{financeId}} saved successfully',
               {
                 financeId:
-                  editingRecord?.finance_id ||
+                  freshRecord?.finance_id ||
                   `#${editingFinanceId}`
               }
             )

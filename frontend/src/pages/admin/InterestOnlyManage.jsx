@@ -25,9 +25,9 @@ import { EvidenceHistory } from '../../components/CollectionEvidence'
 import CalendarDatePicker from '../../components/CalendarDatePicker'
 
 import {
-  getInterestOnlyBalance,
-  getInterestOnlyInterestDue
-} from '../../services/interestOnly'
+  getBalanceForDate,
+  getInterestDueForDate
+} from '../../services/loanBalances'
 
 // ======================================================
 // LOCAL DATE
@@ -156,7 +156,7 @@ function InterestOnlyManage() {
       return
     }
 
-    const calculatedInterestDue = getInterestOnlyInterestDue(
+    const calculatedInterestDue = getInterestDueForDate(
       finance,
       submittedPaymentDate,
       payments,
@@ -261,7 +261,7 @@ function InterestOnlyManage() {
   const totalPaid = Number(finance.paid || 0)
   const todayString = getLocalDate()
 
-  const pending = getInterestOnlyBalance(
+  const pending = getBalanceForDate(
     finance,
     todayString,
     payments,
@@ -269,7 +269,7 @@ function InterestOnlyManage() {
   )
 
   const interestPaid = Number(finance.interest_paid || 0)
-  const interestDueToday = getInterestOnlyInterestDue(
+  const interestDueToday = getInterestDueForDate(
     finance,
     todayString,
     payments,
@@ -295,14 +295,14 @@ function InterestOnlyManage() {
       100
     ) / 100
 
-  const selectedInterestDue = getInterestOnlyInterestDue(
+  const selectedInterestDue = getInterestDueForDate(
     finance,
     paymentDate,
     payments,
     adjustments
   )
 
-  const selectedBalance = getInterestOnlyBalance(
+  const selectedBalance = getBalanceForDate(
     finance,
     paymentDate,
     payments,
