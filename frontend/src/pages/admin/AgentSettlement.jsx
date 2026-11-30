@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
 import { deleteAgentSettlement } from '../../services/agentSettlementDelete'
-import { filterAssignedFinance } from '../../services/agentAssignments'
+import { loadAgentSettlementTotals, saveAgentSettlement } from '../../services/agentSettlementMath'
 import SelectMenu from '../../components/SelectMenu'
 
 function AgentSettlement() {
@@ -193,191 +193,11 @@ function AgentSettlement() {
     setAgentLoading(true)
 
     try {
-      // -------------------------------------
-      // 1. GET ACTIVE CATEGORY ASSIGNMENTS
-      // -------------------------------------
+      const totals = await loadAgentSettlementTotals(agentId)
 
-      const {
-        data: assignmentData,
-        error: assignmentError
-      } = await supabase
-        .from('category_agent_assignments')
-        .select('category_id, collection_type')
-        .eq(
-          'agent_id',
-          Number(agentId)
-        )
-        .eq(
-          'status',
-          'active'
-        )
-
-      if (assignmentError) {
-        throw assignmentError
-      }
-
-      const categoryIds = [
-        ...new Set(
-          (assignmentData || [])
-            .map(
-              (item) =>
-                item.category_id
-            )
-            .filter(Boolean)
-        )
-      ]
-
-      if (categoryIds.length === 0) {
-        resetAgentTotals()
-        setAgentLoading(false)
-        return
-      }
-
-      // -------------------------------------
-      // 2. GET FINANCE ACCOUNTS
-      // -------------------------------------
-
-      const {
-        data: financeData,
-        error: financeError
-      } = await supabase
-        .from('finance_records')
-        .select(`
-          id,
-          amount,
-          finance_type,
-          collection_category_id
-        `)
-        .in(
-          'collection_category_id',
-          categoryIds
-        )
-
-      if (financeError) {
-        throw financeError
-      }
-
-      const financeRecords = filterAssignedFinance(financeData, assignmentData)
-
-      const financeIds =
-        financeRecords.map(
-          (record) =>
-            record.id
-        )
-
-      // -------------------------------------
-      // 3. CALCULATE ASSIGNED AMOUNT
-      // -------------------------------------
-
-      const assigned =
-        financeRecords.reduce(
-          (total, record) =>
-            total +
-            Number(
-              record.amount || 0
-            ),
-          0
-        )
-
-      setAssignedAmount(
-        assigned
-      )
-
-      // -------------------------------------
-      // 4. GET REAL COLLECTION PAYMENTS
-      // -------------------------------------
-
-      let collected = 0
-
-      if (financeIds.length > 0) {
-        const {
-          data: paymentData,
-          error: paymentError
-        } = await supabase
-          .from('finance_payments')
-          .select(`
-            id,
-            finance_record_id,
-            payment_amount
-          `)
-          .in(
-            'finance_record_id',
-            financeIds
-          )
-
-        if (paymentError) {
-          throw paymentError
-        }
-
-        collected =
-          (paymentData || [])
-            .reduce(
-              (total, payment) =>
-                total +
-                Number(
-                  payment.payment_amount ||
-                  0
-                ),
-              0
-            )
-      }
-
-      setTotalCollected(
-        collected
-      )
-
-      // -------------------------------------
-      // 5. GET PREVIOUS SETTLEMENTS
-      // -------------------------------------
-
-      const {
-        data: previousData,
-        error: previousError
-      } = await supabase
-        .from('agent_settlements')
-        .select(`
-          total_collected,
-          status
-        `)
-        .eq(
-          'agent_id',
-          Number(agentId)
-        )
-
-      if (previousError) {
-        throw previousError
-      }
-
-      /*
-        total_collected in each settlement row
-        represents the amount covered by that
-        settlement record.
-
-        For the current test record:
-        Arun already settled ₹5,000.
-      */
-
-      const settled =
-        (previousData || [])
-          .filter(
-            (settlement) =>
-              settlement.status === 'settled' ||
-              settlement.status === 'partial'
-          )
-          .reduce(
-            (total, settlement) =>
-              total +
-              Number(
-                settlement.total_collected ||
-                0
-              ),
-            0
-          )
-
-      setPreviouslySettled(
-        settled
-      )
-
+      setAssignedAmount(totals.assignedAmount)
+      setTotalCollected(totals.totalCollected)
+      setPreviouslySettled(totals.previouslySettled)
     } catch (error) {
       console.error(
         'AGENT TOTAL ERROR:',
@@ -583,9 +403,6 @@ function AgentSettlement() {
     const userId =
       sessionData.session.user.id
 
-    const status =
-      getSettlementStatus()
-
     const settlementCoveredAmount =
       remitted + returned
 
@@ -604,48 +421,16 @@ function AgentSettlement() {
 
     const {
       error
-    } = await supabase
-      .from('agent_settlements')
-      .insert({
-        agent_id:
-          Number(selectedAgent),
-
-        settlement_date:
-          settlementDate,
-
-        assigned_amount:
-          Number(
-            assignedAmount || 0
-          ),
-
-        /*
-          Store only the amount covered by this
-          settlement, not the lifetime collection.
-          This prevents the same collection from
-          being counted again next time.
-        */
-        total_collected:
-          settlementCoveredAmount,
-
-        remitted_amount:
-          remitted,
-
-        returned_amount:
-          returned,
-
-        variance:
-          availableForSettlement -
-          settlementCoveredAmount,
-
-        status:
-          status,
-
-        notes:
-          notes.trim() || null,
-
-        created_by:
-          userId
-      })
+    } = await saveAgentSettlement({
+      agentId: selectedAgent,
+      settlementDate,
+      remittedAmount: remitted,
+      returnedAmount: returned,
+      notes,
+      assignedAmount,
+      availableForSettlement,
+      userId
+    })
 
     if (error) {
       console.error(

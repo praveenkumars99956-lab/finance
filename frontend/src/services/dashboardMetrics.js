@@ -67,6 +67,20 @@ export async function loadDashboardMetrics() {
       .select('id', { count: 'exact', head: true }),
     supabase
       .from('agents')
+      .select('id', { count: 'exact', head: true }),
+    supabase
+      .from('collection_categories')
+      .select('id', { count: 'exact', head: true }),
+    supabase
+      .from('category_agent_assignments')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'active'),
+    supabase
+      .from('security_audit_logs')
+      .select('id', { count: 'exact', head: true })
+      .gte('created_at', `${today}T00:00:00`),
+    supabase
+      .from('agent_settlements')
       .select('id', { count: 'exact', head: true })
   ])
 
@@ -75,7 +89,11 @@ export async function loadDashboardMetrics() {
     ['pendingAccounts', results[1]],
     ['paymentsToday', results[2]],
     ['customersCount', results[3]],
-    ['agentsCount', results[4]]
+    ['agentsCount', results[4]],
+    ['categoriesCount', results[5]],
+    ['assignmentsCount', results[6]],
+    ['auditLogsToday', results[7]],
+    ['settlementsCount', results[8]]
   ])
 }
 

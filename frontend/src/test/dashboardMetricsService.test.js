@@ -47,7 +47,11 @@ describe('dashboard metric queries', () => {
       ],
       finance_payments: [createQuery({ count: 2, error: null })],
       customers: [createQuery({ count: 22, error: null })],
-      agents: [createQuery({ count: 5, error: null })]
+      agents: [createQuery({ count: 5, error: null })],
+      collection_categories: [createQuery({ count: 8, error: null })],
+      category_agent_assignments: [createQuery({ count: 12, error: null })],
+      security_audit_logs: [createQuery({ count: 3, error: null })],
+      agent_settlements: [createQuery({ count: 4, error: null })]
     }
 
     supabase.from.mockImplementation((table) => tableQueries[table].shift())
@@ -65,7 +69,11 @@ describe('dashboard metric queries', () => {
       pendingAccounts: 38,
       paymentsToday: 2,
       customersCount: 22,
-      agentsCount: 5
+      agentsCount: 5,
+      categoriesCount: 8,
+      assignmentsCount: 12,
+      auditLogsToday: 3,
+      settlementsCount: 4
     })
 
     const [financeQuery, pendingQuery] = supabase.from.mock.results
@@ -105,7 +113,11 @@ describe('dashboard metric queries', () => {
       financeAccounts: 39,
       pendingAccounts: 38,
       paymentsToday: 2,
-      agentsCount: 5
+      agentsCount: 5,
+      categoriesCount: 8,
+      assignmentsCount: 12,
+      auditLogsToday: 3,
+      settlementsCount: 4
     })
   })
 

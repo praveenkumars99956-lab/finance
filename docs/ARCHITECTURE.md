@@ -46,6 +46,7 @@ Files:
 | Browser JWT bridge / API client | `frontend/src/services/jwtSession.js`, `apiClient.js` |
 | IndexedDB cache + outbox | `frontend/src/services/offlineDb.js`, `offlineSync.js` |
 | Redux store / slices | `frontend/src/store/` |
+| Settlement math + dashboard counts | `frontend/src/services/agentSettlementMath.js`, `dashboardMetrics.js` |
 | Multilingual dictation | `frontend/src/hooks/useVoiceInput.js`, `components/VoiceInputButton.jsx` |
 | Postgres tuning / ACID settings | `deploy/postgresql.conf` |
 | Cache policy | `deploy/redis.conf` |
@@ -175,7 +176,7 @@ VITE_RBAC_STRICT=false
 
 | Operation | Isolation | Extra guard |
 |---|---|---|
-| Payment insert / settlement | `SERIALIZABLE` | `finance_lock_workspace(workspace_id)` |
+| Payment insert / settlement | `SERIALIZABLE` | `finance_lock_workspace(workspace_id)`; the settlement RPC takes the lock itself |
 | Loan creation + schedule | one transaction | advisory lock + idempotency key |
 | Profile / role change | `READ COMMITTED` | binding trigger |
 | Read-only dashboards | `READ COMMITTED` | cache version check |
@@ -253,6 +254,40 @@ All balance consumers go through `frontend/src/services/loanBalances.js`:
   collection exists, balance-defining fields are locked and the stale form is
   discarded; Daily edits abort entirely because they rewrite the whole plan.
 
+### Server-side settlement math
+
+`finance_agent_settlement_totals(bigint)` is the authoritative source for
+assigned collections, lifetime collections, previously settled amounts, and the
+currently settleable balance. `finance_create_agent_settlement(...)` recomputes
+those values inside one transaction, takes `finance_lock_workspace()` so two
+admins cannot settle the same collections concurrently, validates the covered
+amount, and stores `assigned_amount`, `total_collected`, `variance`, and `status`
+itself. `frontend/src/services/agentSettlementMath.js` calls these RPCs first and
+keeps the old read/insert path only as a compatibility fallback when the RPC is
+not deployed (`PGRST202`). Client-side totals are previews; they cannot change
+the stored settlement values.
+
+### Schedule balance basis
+
+Generated daily, weekly, and monthly schedules distribute
+`finance_records.pending` in integer cents, so the instalment total always
+matches the stored outstanding balance. "Already Paid" on a create form is
+informational and is never scheduled twice. The guarded generators, reset RPCs,
+and the idempotent reconciliation of unposted schedules live in
+`20261130140000_normalize_schedule_balance_basis.sql`; loans with posted
+collections are left untouched.
+
+### Balance invariant checks
+
+`20261130150000_add_balance_invariant_checks.sql` adds table-edge triggers that
+reject malformed payment transitions and overpaid instalments, plus
+`finance_check_balance_invariants()` for an admin-only audit. The checker counts
+payment-cap violations, inconsistent balance transitions, fresh-schedule
+allocation mismatches, overpaid instalments, closed loans with a balance,
+interest-only rows whose stored pending disagrees with the replayed ledger, and
+settlement component/variance violations. Run it after the migration and review
+the counts before any further balance cleanup.
+
 ---
 
 ## 5. What "zero lag / real-time" means here
@@ -284,6 +319,11 @@ long-open dashboard reconciles with the primary without a socket.
    ```bash
    supabase db push
    ```
+   The balance-consistency set (`20261130130000`–`20261130150000`) is staged but
+   intentionally not applied until the 2026-12-01 maintenance window. Apply the
+   whole set together, then run
+   `select public.finance_check_balance_invariants();` as an admin and review the
+   violation counts before enabling further balance work.
 3. **Seed role bindings** for the first administrators (SQL in section 3).
 4. **Build images** with the production environment:
    ```bash

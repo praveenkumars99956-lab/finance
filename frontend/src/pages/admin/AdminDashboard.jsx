@@ -291,7 +291,11 @@ function AdminDashboard() {
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
             <div className="flex flex-col">
               <span className="text-xs text-[#7B6BA0] uppercase tracking-wider">{t('configuredPools', 'Configured Pools')}</span>
-              <span className="text-sm font-bold text-[#1A0A3B]">{t('structuredTiers', '8 Structured Tiers')}</span>
+              <span className="text-sm font-bold text-[#1A0A3B]">
+                {dashboardMetrics?.categoriesCount !== undefined
+                  ? `${dashboardMetrics.categoriesCount} ${t('collectionCategories', 'Collection Categories')}`
+                  : '—'}
+              </span>
             </div>
             <div className="w-8 h-8 rounded-full bg-[#EDE5FF] flex items-center justify-center text-[#351078] hover:bg-[#351078] hover:text-white transition-colors">
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -320,7 +324,11 @@ function AdminDashboard() {
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
             <div className="flex flex-col">
               <span className="text-xs text-[#7B6BA0] uppercase tracking-wider">{t('queueDistribution', 'Queue Distribution')}</span>
-              <span className="text-sm font-bold text-[#1A0A3B]">{t('optimal', '98.4% Optimal')}</span>
+              <span className="text-sm font-bold text-[#1A0A3B]">
+                {dashboardMetrics?.assignmentsCount !== undefined
+                  ? `${dashboardMetrics.assignmentsCount} ${t('agentAssignment', 'Agent Assignment')}`
+                  : '—'}
+              </span>
             </div>
             <div className="w-8 h-8 rounded-full bg-[#EDE5FF] flex items-center justify-center text-[#351078] hover:bg-[#351078] hover:text-white transition-colors">
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -411,7 +419,11 @@ function AdminDashboard() {
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
             <div className="flex flex-col">
               <span className="text-xs text-[#7B6BA0] uppercase tracking-wider">{t('auditStandard', 'Audit Standard')}</span>
-              <span className="text-sm font-bold text-[#1A0A3B]">{t('boardReady', 'Q3 Board Ready')}</span>
+              <span className="text-sm font-bold text-[#1A0A3B]">
+                {dashboardMetrics?.auditLogsToday !== undefined
+                  ? `${dashboardMetrics.auditLogsToday} ${t('securityAuditLogs', 'Security Audit Logs')}`
+                  : '—'}
+              </span>
             </div>
             <div className="w-8 h-8 rounded-full bg-[#EDE5FF] flex items-center justify-center text-[#351078] hover:bg-[#351078] hover:text-white transition-colors">
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -440,7 +452,7 @@ function AdminDashboard() {
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
             <div className="flex flex-col">
               <span className="text-xs text-[#7B6BA0] uppercase tracking-wider">{t('activePolicies', 'Active Policies')}</span>
-              <span className="text-sm font-bold text-[#1A0A3B]">{t('engineActive', 'Engine v4.8 Active')}</span>
+              <span className="text-sm font-bold text-[#1A0A3B]">{t('systemRules', 'System Rules')}</span>
             </div>
             <div className="w-8 h-8 rounded-full bg-[#EDE5FF] flex items-center justify-center text-[#351078] hover:bg-[#351078] hover:text-white transition-colors">
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -469,7 +481,11 @@ function AdminDashboard() {
           <div className="flex items-center justify-between pt-3 border-t border-purple-100">
             <div className="flex flex-col">
               <span className="text-xs text-[#7B6BA0] uppercase tracking-wider">{t('disbursedCycle', 'Disbursed Cycle')}</span>
-              <span className="text-sm font-bold text-[#1A0A3B]">{t('authorized', '$892K Authorized')}</span>
+              <span className="text-sm font-bold text-[#1A0A3B]">
+                {dashboardMetrics?.settlementsCount !== undefined
+                  ? `${dashboardMetrics.settlementsCount} ${t('agentSettlement', 'Agent Settlement')}`
+                  : '—'}
+              </span>
             </div>
             <div className="w-8 h-8 rounded-full bg-[#EDE5FF] flex items-center justify-center text-[#351078] hover:bg-[#351078] hover:text-white transition-colors">
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
