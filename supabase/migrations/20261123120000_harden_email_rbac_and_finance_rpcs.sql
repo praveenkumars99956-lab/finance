@@ -200,6 +200,9 @@ grant execute on function public.finance_normalize_type(text) to authenticated, 
 -- 4. Guarded schedule generators
 -- ---------------------------------------------------------------------------
 
+-- Some live projects still have void-returning schedule stubs. Postgres cannot
+-- change a function's return type with CREATE OR REPLACE, so drop first.
+drop function if exists public.generate_daily_schedule(bigint);
 create or replace function public.generate_daily_schedule(p_finance_record_id bigint)
 returns jsonb
 language plpgsql
@@ -259,6 +262,7 @@ begin
 end;
 $body$;
 
+drop function if exists public.generate_weekly_schedule(bigint);
 create or replace function public.generate_weekly_schedule(p_finance_record_id bigint)
 returns jsonb
 language plpgsql
@@ -318,6 +322,7 @@ begin
 end;
 $body$;
 
+drop function if exists public.generate_monthly_schedule(bigint);
 create or replace function public.generate_monthly_schedule(p_finance_record_id bigint)
 returns jsonb
 language plpgsql

@@ -54,6 +54,7 @@ grant execute on function public.finance_normalize_type(text) to authenticated, 
 -- amount. The previous generator divided the full total, which disagreed with
 -- the form's remaining amount and allowed the upfront payment to be collected
 -- again through the payment RPC.
+drop function if exists public.generate_monthly_schedule(bigint);
 create or replace function public.generate_monthly_schedule(p_finance_record_id bigint)
 returns jsonb
 language plpgsql
@@ -293,6 +294,7 @@ grant execute on function public.reset_monthly_schedule(bigint) to authenticated
 
 -- Keep the create path in parity with the reset path: exact cents and an
 -- inclusive fallback installment count for legacy rows with a blank period.
+drop function if exists public.generate_weekly_schedule(bigint);
 create or replace function public.generate_weekly_schedule(p_finance_record_id bigint)
 returns jsonb
 language plpgsql

@@ -19,6 +19,8 @@ revoke all on function public.finance_schedule_payable_cents(bigint)
   from public, anon, authenticated;
 grant execute on function public.finance_schedule_payable_cents(bigint) to service_role;
 
+-- Drop legacy void-returning stubs before recreating with a jsonb result.
+drop function if exists public.generate_daily_schedule(bigint);
 create or replace function public.generate_daily_schedule(p_finance_record_id bigint)
 returns jsonb
 language plpgsql
@@ -82,6 +84,7 @@ begin
 end;
 $body$;
 
+drop function if exists public.generate_weekly_schedule(bigint);
 create or replace function public.generate_weekly_schedule(p_finance_record_id bigint)
 returns jsonb
 language plpgsql
@@ -151,6 +154,7 @@ begin
 end;
 $body$;
 
+drop function if exists public.generate_monthly_schedule(bigint);
 create or replace function public.generate_monthly_schedule(p_finance_record_id bigint)
 returns jsonb
 language plpgsql
