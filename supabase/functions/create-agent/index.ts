@@ -4,7 +4,10 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 // @ts-ignore Deno resolves this npm package at runtime, but some TypeScript
 // language servers do not resolve npm: specifiers used by Supabase Functions.
 import { withSupabase } from "npm:@supabase/server@^1";
-import { createTenantAuthEmail } from "../_shared/tenantAuthEmail.ts";
+import {
+  createPhoneAuthEmail,
+  createTenantAuthEmail,
+} from "../_shared/tenantAuthEmail.ts";
 
 const LEGACY_WORKSPACE_ID =
   "00000000-0000-4000-8000-000000000001";
@@ -195,21 +198,14 @@ export default {
           );
         }
 
-        if (!email) {
-          return jsonResponse(
-            {
-              success: false,
-              message:
-                "Agent email is required.",
-            },
-            400,
-          );
-        }
-
+        // Contact email is optional. When supplied it must be valid; login
+        // accounts are still created using a workspace-scoped alias derived
+        // from the mandatory phone number when no contact email is provided.
         const emailPattern =
           /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (
+          email &&
           !emailPattern.test(email)
         ) {
           return jsonResponse(
@@ -264,50 +260,52 @@ export default {
         // CHECK EXISTING AGENT EMAIL
         // =========================================
 
-        let existingAgentQuery = ctx.supabaseAdmin
-          .from("agents")
-          .select("id, agent_id, email, auth_user_id")
-          .eq("email", email);
+        if (email) {
+          let existingAgentQuery = ctx.supabaseAdmin
+            .from("agents")
+            .select("id, agent_id, email, auth_user_id")
+            .eq("email", email);
 
-        existingAgentQuery = workspaceId === LEGACY_WORKSPACE_ID
-          ? existingAgentQuery.or(
-            `workspace_id.eq.${workspaceId},workspace_id.is.null`,
-          )
-          : existingAgentQuery.eq("workspace_id", workspaceId);
+          existingAgentQuery = workspaceId === LEGACY_WORKSPACE_ID
+            ? existingAgentQuery.or(
+              `workspace_id.eq.${workspaceId},workspace_id.is.null`,
+            )
+            : existingAgentQuery.eq("workspace_id", workspaceId);
 
-        const {
-          data: existingAgent,
-          error: existingAgentError,
-        } = await existingAgentQuery
-          .maybeSingle();
+          const {
+            data: existingAgent,
+            error: existingAgentError,
+          } = await existingAgentQuery
+            .maybeSingle();
 
-        if (existingAgentError) {
-          console.error(
-            "Existing agent check error:",
-            existingAgentError,
-          );
+          if (existingAgentError) {
+            console.error(
+              "Existing agent check error:",
+              existingAgentError,
+            );
 
-          return jsonResponse(
-            {
-              success: false,
-              message:
-                "Unable to check existing Agent.",
-              details:
-                existingAgentError.message,
-            },
-            500,
-          );
-        }
+            return jsonResponse(
+              {
+                success: false,
+                message:
+                  "Unable to check existing Agent.",
+                details:
+                  existingAgentError.message,
+              },
+              500,
+            );
+          }
 
-        if (existingAgent) {
-          return jsonResponse(
-            {
-              success: false,
-              message:
-                "An Agent with this email already exists.",
-            },
-            409,
-          );
+          if (existingAgent) {
+            return jsonResponse(
+              {
+                success: false,
+                message:
+                  "An Agent with this email already exists.",
+              },
+              409,
+            );
+          }
         }
 
         // =========================================
@@ -390,8 +388,13 @@ export default {
         // CREATE AUTH USER
         // =========================================
 
-        const loginEmail =
-          createTenantAuthEmail(email, workspaceId);
+        const loginEmail = email
+          ? createTenantAuthEmail(email, workspaceId)
+          : createPhoneAuthEmail(
+            phone,
+            agentId,
+            workspaceId,
+          );
 
         const {
           data: authData,
@@ -413,7 +416,7 @@ export default {
                   "agent",
 
                 contact_email:
-                  email,
+                  email || null,
 
                 workspace_id:
                   workspaceId,
@@ -563,7 +566,7 @@ export default {
               phone || null,
 
             email:
-              email,
+              email || null,
 
             address:
               address || null,

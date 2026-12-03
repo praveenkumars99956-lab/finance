@@ -20,6 +20,10 @@ function Agents() {
   const [search, setSearch] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  const [resetTarget, setResetTarget] = useState(null)
+  const [resetPasswordValue, setResetPasswordValue] = useState('')
+  const [resetConfirmPassword, setResetConfirmPassword] = useState('')
+  const [resettingPassword, setResettingPassword] = useState(false)
   const formSectionRef = useRef(null)
   const revealForm = useMobileFormReveal(
     showForm,
@@ -131,11 +135,16 @@ function Agents() {
     }
 
     notify(
-      t('agentCreatedWithLogin', {
-        agentId,
-        email: contactEmail,
-        loginEmail
-      })
+      contactEmail
+        ? t('agentCreatedWithLogin', {
+            agentId,
+            email: contactEmail,
+            loginEmail
+          })
+        : t('agentCreatedWithLoginNoEmail', {
+            agentId,
+            loginEmail
+          })
     )
   }
 
@@ -242,11 +251,12 @@ function Agents() {
     }
 
     // -----------------------------------------
-    // EMAIL VALIDATION
+    // EMAIL VALIDATION (optional contact email)
     // -----------------------------------------
 
-    if (!form.email.trim()) {
-      notify(t('enterAgentEmail'))
+    const emailValue = form.email.trim().toLowerCase()
+    if (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+      notify(t('invalidEmailAddress'))
       return
     }
 
@@ -323,9 +333,7 @@ function Agents() {
               normalizePhone(form.phone),
 
             email:
-              form.email
-                .trim()
-                .toLowerCase(),
+              emailValue || null,
 
             address:
               form.address.trim(),
@@ -394,9 +402,7 @@ function Agents() {
                   normalizePhone(form.phone),
 
                 email:
-                  form.email
-                    .trim()
-                    .toLowerCase(),
+                  emailValue || null,
 
                 password:
                   form.password,
@@ -486,7 +492,8 @@ function Agents() {
           ...data,
           contact_email:
             data.agent?.email ||
-            form.email.trim().toLowerCase()
+            emailValue ||
+            ''
         }
       }
 
@@ -568,130 +575,186 @@ function Agents() {
   // =========================================
   // DELETE / DEACTIVATE AGENT
   // =========================================
+  // RESET AGENT PASSWORD
+  // =========================================
 
-  const deleteAgent = async (
-    agent
-  ) => {
-    // =====================================
-    // AGENT ALREADY HAS LOGIN
-    // =====================================
+  const openResetPassword = (agent) => {
+    setResetTarget(agent)
+    setResetPasswordValue('')
+    setResetConfirmPassword('')
+  }
 
-    if (agent.auth_user_id) {
-      const confirmed =
-        window.confirm(
-          t('confirmDeactivateAgentWithLogin', {
-            agentName: agent.full_name
-          })
-        )
+  const closeResetPassword = () => {
+    if (resettingPassword) return
+    setResetTarget(null)
+    setResetPasswordValue('')
+    setResetConfirmPassword('')
+  }
 
-      if (!confirmed) {
-        return
+  const submitResetPassword = async (e) => {
+    e.preventDefault()
+
+    if (!resetTarget) return
+
+    if (resetPasswordValue.length < 6) {
+      notify(t('temporaryPasswordMinimumLength'))
+      return
+    }
+
+    if (resetPasswordValue !== resetConfirmPassword) {
+      notify(t('passwordsDoNotMatch'))
+      return
+    }
+
+    const session = await getCurrentSession()
+
+    if (!session?.access_token) {
+      notify(t('adminLoginSessionNotFound'))
+      await supabase.auth.signOut({ scope: 'local' })
+      navigate('/')
+      return
+    }
+
+    setResettingPassword(true)
+
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        'reset-agent-password',
+        {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`
+          },
+          body: {
+            agent_id: resetTarget.id,
+            password: String(resetPasswordValue)
+          }
+        }
+      )
+
+      if (error) {
+        let errorMessage = error.message || t('agentPasswordResetFailed')
+        try {
+          if (error.context && typeof error.context.json === 'function') {
+            const responseBody = await error.context.json()
+            if (responseBody?.message) errorMessage = responseBody.message
+          }
+        } catch {
+          // Keep the original error message.
+        }
+        throw new Error(errorMessage)
       }
 
-      const {
-        data: deactivatedAgent,
-        error
-      } = await supabase
-        .from('agents')
-        .update({
-          status: 'inactive',
-
-          updated_at:
-            new Date().toISOString()
-        })
-        .eq(
-          'id',
-          agent.id
-        )
-        .select('id')
-        .single()
-
-      if (error || !deactivatedAgent?.id) {
-        console.error(
-          'DEACTIVATE ERROR:',
-          error || 'Update returned no row'
-        )
-
-        notify(
-          t('agentDeactivateFailed', {
-            message: error?.message || 'no row updated'
-          })
-        )
-
-        return
+      if (!data?.success) {
+        throw new Error(data?.message || t('agentPasswordResetFailed'))
       }
 
-      if (
-        editingId === agent.id
-      ) {
+      await writeAuditLog({
+        action: data?.login_created
+          ? 'agent.login_created'
+          : 'agent.password_reset',
+        entityType: 'agent',
+        entityId: resetTarget.id,
+        details: {
+          agentId: resetTarget.agent_id,
+          loginEmail: data?.login_email || null
+        }
+      })
+
+      await loadAgents()
+      setResetTarget(null)
+      setResetPasswordValue('')
+      setResetConfirmPassword('')
+
+      notify(
+        data?.message ||
+          (data?.login_created
+            ? t('agentLoginCreatedSuccessfully')
+            : t('agentPasswordResetSuccessfully'))
+      )
+    } catch (error) {
+      console.error('RESET AGENT PASSWORD ERROR:', error)
+      notify(error?.message || t('agentPasswordResetFailed'))
+    } finally {
+      setResettingPassword(false)
+    }
+  }
+
+  // =========================================
+  // DELETE AGENT
+  // =========================================
+
+  const deleteAgent = async (agent) => {
+    const confirmed = window.confirm(
+      t('confirmDeleteAgent', {
+        agentName: agent.full_name || agent.agent_id || t('agent')
+      })
+    )
+
+    if (!confirmed) return
+
+    const session = await getCurrentSession()
+
+    if (!session?.access_token) {
+      notify(t('adminLoginSessionNotFound'))
+      await supabase.auth.signOut({ scope: 'local' })
+      navigate('/')
+      return
+    }
+
+    setSaving(true)
+
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        'delete-agent',
+        {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`
+          },
+          body: { agent_id: agent.id }
+        }
+      )
+
+      if (error) {
+        let errorMessage =
+          error.message || t('agentDeleteFailed', { message: '' })
+        try {
+          if (error.context && typeof error.context.json === 'function') {
+            const responseBody = await error.context.json()
+            if (responseBody?.message) errorMessage = responseBody.message
+          }
+        } catch {
+          // Keep the original error message.
+        }
+        throw new Error(errorMessage)
+      }
+
+      if (!data?.success) {
+        throw new Error(
+          data?.message || t('agentDeleteFailed', { message: '' })
+        )
+      }
+
+      if (editingId === agent.id) {
         clearForm()
       }
 
       await loadAgents()
 
-      notify(
-        t('agentDeactivatedSuccessfully')
-      )
       await writeAuditLog({
-        action: 'agent.deactivated',
+        action: 'agent.deleted',
         entityType: 'agent',
         entityId: agent.id,
         details: { agentId: agent.agent_id }
       })
 
-      return
+      notify(t('agentDeletedSuccessfully'))
+    } catch (error) {
+      console.error('DELETE AGENT ERROR:', error)
+      notify(error?.message || t('agentDeleteFailed', { message: '' }))
+    } finally {
+      setSaving(false)
     }
-
-    // =====================================
-    // OLD AGENT WITHOUT LOGIN
-    // =====================================
-
-    const confirmed =
-      window.confirm(
-        t('confirmDeleteAgent', { agentName: agent.full_name })
-      )
-
-    if (!confirmed) {
-      return
-    }
-
-    const {
-      error
-    } = await supabase
-      .from('agents')
-      .delete()
-      .eq(
-        'id',
-        agent.id
-      )
-
-    if (error) {
-      console.error(
-        'DELETE AGENT ERROR:',
-        error
-      )
-
-      notify(
-        t('agentDeleteFailed', { message: error.message })
-      )
-
-      return
-    }
-
-    if (
-      editingId === agent.id
-    ) {
-      clearForm()
-    }
-
-    await loadAgents()
-
-    notify(
-      t('agentDeletedSuccessfully')
-    )
-  }
-
-  // =========================================
+  }  // =========================================
   // SEARCH
   // =========================================
 
@@ -754,7 +817,7 @@ function Agents() {
           navigate('/admin')
         }
       >
-        ← Admin Dashboard
+        ← {t('adminDashboard')}
       </button>
 
       {/* HEADER */}
@@ -910,7 +973,7 @@ function Agents() {
           <div>
 
             <label>
-              {t('phone')}
+              {t('phone')} *
             </label>
 
             <input
@@ -925,6 +988,7 @@ function Agents() {
               placeholder={t('tenDigitPhoneNumber')}
               maxLength="10"
               inputMode="numeric"
+              required
             />
 
           </div>
@@ -934,7 +998,7 @@ function Agents() {
           <div>
 
             <label>
-              {t('email')} *
+              {t('email')} ({t('optional')})
             </label>
 
             <input
@@ -946,8 +1010,7 @@ function Agents() {
               onChange={
                 handleChange
               }
-              placeholder={t('agentLoginEmail')}
-              required
+              placeholder={t('enterAgentEmail')}
             />
 
             <small
@@ -1381,6 +1444,15 @@ function Agents() {
 
                             <button
                               type="button"
+                              className="record-payment-button"
+                              onClick={() => openResetPassword(agent)}
+                              disabled={saving || resettingPassword}
+                            >
+                              {t('resetPassword')}
+                            </button>
+
+                            <button
+                              type="button"
                               className="record-payment-button table-delete-button"
                               aria-label={t('delete')}
                               onClick={() =>
@@ -1413,6 +1485,92 @@ function Agents() {
         )}
 
       </div>
+
+      {resetTarget && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.45)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+            zIndex: 1000
+          }}
+          onClick={closeResetPassword}
+        >
+          <div
+            className="finance-form-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reset-agent-password-title"
+            style={{ width: '100%', maxWidth: '480px', margin: 0 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="reset-agent-password-title" style={{ marginTop: 0 }}>{t('resetPassword')}</h3>
+            <p style={{ color: '#64748b', marginBottom: '4px' }}>
+              {t('enterNewAgentPassword', {
+                agentName: resetTarget.full_name || resetTarget.agent_id || t('agent')
+              })}
+            </p>
+            <p style={{ color: '#64748b', marginBottom: '16px', fontSize: '13px' }}>
+              {resetTarget.agent_id || t('agent')}
+              {resetTarget.email ? ` • ${resetTarget.email}` : ''}
+            </p>
+
+            <form onSubmit={submitResetPassword}>
+              <div style={{ marginBottom: '12px' }}>
+                <label htmlFor="reset-agent-new-password">{t('newPassword')}</label>
+                <input
+                  id="reset-agent-new-password"
+                  type="password"
+                  value={resetPasswordValue}
+                  onChange={(e) => setResetPasswordValue(e.target.value)}
+                  minLength={6}
+                  required
+                  autoFocus
+                  disabled={resettingPassword}
+                  autoComplete="new-password"
+                />
+                <small style={{ color: '#64748b' }}>{t('temporaryPasswordMinimumLength')}</small>
+              </div>
+
+              <div style={{ marginBottom: '16px' }}>
+                <label htmlFor="reset-agent-confirm-password">{t('confirmNewPassword')}</label>
+                <input
+                  id="reset-agent-confirm-password"
+                  type="password"
+                  value={resetConfirmPassword}
+                  onChange={(e) => setResetConfirmPassword(e.target.value)}
+                  minLength={6}
+                  required
+                  disabled={resettingPassword}
+                  autoComplete="new-password"
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="clear-button"
+                  onClick={closeResetPassword}
+                  disabled={resettingPassword}
+                >
+                  {t('cancel')}
+                </button>
+                <button
+                  type="submit"
+                  className="save-button"
+                  disabled={resettingPassword}
+                >
+                  {resettingPassword ? t('saving') : t('resetPassword')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   )

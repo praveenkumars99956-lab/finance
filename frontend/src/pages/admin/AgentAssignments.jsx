@@ -6,6 +6,7 @@ import { supabase } from '../../services/supabase'
 import { writeAuditLog } from '../../services/auditLog'
 import { useMobileFormReveal } from '../../hooks/useMobileFormReveal'
 import { categoryTypeFromName } from '../../utils/categoryType'
+import { normalizeFinanceType } from '../../utils/financeType'
 import SelectMenu from '../../components/SelectMenu'
 
 function AgentAssignments() {
@@ -35,6 +36,16 @@ function AgentAssignments() {
     new Date().toISOString().split('T')[0]
   )
   const [status, setStatus] = useState('active')
+
+  // New assignments start with a customer-ID lookup gate. The lookup result
+  // is only used to verify the customer and suggest their active categories;
+  // the saved assignment keeps the existing category-level shape.
+  const [customerIdInput, setCustomerIdInput] = useState('')
+  const [foundCustomer, setFoundCustomer] = useState(null)
+  const [customerLoans, setCustomerLoans] = useState([])
+  const [customerLookupLoading, setCustomerLookupLoading] = useState(false)
+
+  const customerGatePassed = Boolean(editingId || foundCustomer)
 
   // Keep the original assignment selectable while editing, even if its
   // category or agent is no longer active/available.
@@ -189,6 +200,9 @@ function AgentAssignments() {
       new Date().toISOString().split('T')[0]
     )
     setStatus('active')
+    setCustomerIdInput('')
+    setFoundCustomer(null)
+    setCustomerLoans([])
   }
 
   // A category already declares which loan product it belongs to. Keep the
@@ -209,6 +223,17 @@ function AgentAssignments() {
       : 'all'
   }
 
+  const financeTypeLabel = (value) => {
+    const labels = {
+      daily: t('dailyLoan'),
+      weekly: t('weeklyLoan'),
+      monthly: t('monthlyLoan'),
+      interest_only: t('interestOnlyLoan')
+    }
+
+    return labels[normalizeFinanceType(value)] || value
+  }
+
   const handleCategoryChange = (value) => {
     setCategoryId(value)
 
@@ -220,6 +245,87 @@ function AgentAssignments() {
       setCollectionType(
         collectionTypeForCategory(selectedCategory)
       )
+    }
+  }
+
+  const lookupCustomer = async () => {
+    const customerCode = customerIdInput.trim()
+
+    if (!customerCode) {
+      notify(t('customerIdRequired'))
+      return
+    }
+
+    setCustomerLookupLoading(true)
+    setFoundCustomer(null)
+    setCustomerLoans([])
+
+    try {
+      const { data: customer, error: customerError } = await supabase
+        .from('customers')
+        .select('id, customer_id, full_name, phone, status')
+        .eq('customer_id', customerCode)
+        .maybeSingle()
+
+      if (customerError) {
+        throw customerError
+      }
+
+      if (!customer) {
+        notify(t('customerNotFound'))
+        return
+      }
+
+      setFoundCustomer(customer)
+
+      const { data: loans, error: loansError } = await supabase
+        .from('finance_records')
+        .select('collection_category_id, finance_type')
+        .eq('customer_id', customer.id)
+        .eq('loan_status', 'active')
+        .gt('pending', 0)
+
+      if (loansError) {
+        console.error(loansError)
+        notify(
+          t('customerLoansLoadFailed', {
+            message: loansError.message
+          })
+        )
+        return
+      }
+
+      const activeLoans = loans || []
+      setCustomerLoans(activeLoans)
+
+      const suggestedCategoryIds = [
+        ...new Set(
+          activeLoans
+            .map((loan) => loan.collection_category_id)
+            .filter(Boolean)
+            .map(String)
+        )
+      ]
+
+      if (suggestedCategoryIds.length === 1) {
+        const suggestedCategory = activeCategories.find(
+          (category) =>
+            String(category.id) === suggestedCategoryIds[0]
+        )
+
+        if (suggestedCategory) {
+          handleCategoryChange(String(suggestedCategory.id))
+        }
+      }
+    } catch (error) {
+      console.error(error)
+      notify(
+        t('customerLookupFailed', {
+          message: error.message
+        })
+      )
+    } finally {
+      setCustomerLookupLoading(false)
     }
   }
 
@@ -249,6 +355,11 @@ function AgentAssignments() {
 
   const saveAssignment = async (e) => {
     e.preventDefault()
+
+    if (!customerGatePassed) {
+      notify(t('customerLookupRequiredHint'))
+      return
+    }
 
     if (!categoryId) {
       notify(t('selectCollectionCategory'))
@@ -499,6 +610,9 @@ function AgentAssignments() {
   const editAssignment = (assignment) => {
     setEditingId(assignment.id)
     setShowForm(true)
+    setCustomerIdInput('')
+    setFoundCustomer(null)
+    setCustomerLoans([])
 
     setCategoryId(
       String(assignment.category_id)
@@ -780,6 +894,86 @@ function AgentAssignments() {
           className="daily-payment-form"
         >
 
+          {!editingId && (
+            <div className="customer-lookup-step">
+              <label>
+                {t('customerId')} *
+              </label>
+
+              <div
+                className="customer-lookup-row"
+                style={{
+                  display: 'flex',
+                  gap: '8px',
+                  alignItems: 'center'
+                }}
+              >
+                <input
+                  type="text"
+                  value={customerIdInput}
+                  onChange={(e) =>
+                    setCustomerIdInput(e.target.value)
+                  }
+                  placeholder={t('enterCustomerId')}
+                  disabled={customerLookupLoading}
+                  style={{ flex: 1 }}
+                />
+
+                <button
+                  type="button"
+                  className="record-payment-button"
+                  onClick={lookupCustomer}
+                  disabled={customerLookupLoading || saving}
+                >
+                  {customerLookupLoading
+                    ? t('loading')
+                    : t('lookupCustomer')}
+                </button>
+              </div>
+
+              {foundCustomer ? (
+                <small
+                  style={{
+                    display: 'block',
+                    marginTop: '6px',
+                    color: '#64748b'
+                  }}
+                >
+                  {t('customerVerified', {
+                    name: foundCustomer.full_name || '-',
+                    customerId: foundCustomer.customer_id
+                  })}
+
+                  {customerLoans.length > 0
+                    ? ` ${t('customerActiveLoansHint', {
+                        count: customerLoans.length,
+                        types: [
+                          ...new Set(
+                            customerLoans.map((loan) =>
+                              financeTypeLabel(loan.finance_type)
+                            )
+                          )
+                        ].join(', ')
+                      })}`
+                    : ''}
+                </small>
+              ) : (
+                <small
+                  style={{
+                    display: 'block',
+                    marginTop: '6px',
+                    color: '#64748b'
+                  }}
+                >
+                  {t('customerLookupRequiredHint')}
+                </small>
+              )}
+            </div>
+          )}
+
+          {customerGatePassed && (
+          <>
+
           <div>
             <label>
               {t('collectionCategory')} *
@@ -915,6 +1109,9 @@ function AgentAssignments() {
           >
             {t('cancel')}
           </button>
+
+          </>
+          )}
 
         </form>
 

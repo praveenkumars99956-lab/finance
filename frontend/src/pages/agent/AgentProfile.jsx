@@ -11,6 +11,9 @@ function AgentProfile() {
   const [agent, setAgent] = useState(null)
   const [loginEmail, setLoginEmail] = useState('')
   const [loading, setLoading] = useState(true)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [changingPassword, setChangingPassword] = useState(false)
 
   useEffect(() => {
     loadAgentProfile()
@@ -107,6 +110,41 @@ function AgentProfile() {
   const handleLogout = async () => {
     await supabase.auth.signOut({ scope: 'local' })
     navigate('/')
+  }
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault()
+
+    if (newPassword.length < 6) {
+      notify(t('temporaryPasswordMinimumLength'))
+      return
+    }
+
+    if (newPassword !== confirmPassword) {
+      notify(t('passwordsDoNotMatch'))
+      return
+    }
+
+    setChangingPassword(true)
+
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword
+      })
+
+      if (error) {
+        throw error
+      }
+
+      setNewPassword('')
+      setConfirmPassword('')
+      notify(t('passwordChangedSuccessfully'))
+    } catch (error) {
+      console.error('CHANGE PASSWORD ERROR:', error)
+      notify(error?.message || t('agentPasswordResetFailed'))
+    } finally {
+      setChangingPassword(false)
+    }
   }
 
   const formatDate = (value) => {
@@ -356,6 +394,58 @@ function AgentProfile() {
               {t('loginEmailHint')}
             </small>
           </p>
+        </div>
+
+        {/* CHANGE PASSWORD */}
+
+        <div style={cardStyle}>
+          <h3>{t('changePassword')}</h3>
+          <p style={{ color: '#64748b', marginTop: '4px' }}>
+            {t('agentChangePasswordDescription')}
+          </p>
+
+          <form onSubmit={handleChangePassword} style={{ marginTop: '16px' }}>
+            <div style={{ display: 'grid', gap: '12px', maxWidth: '420px' }}>
+              <label style={{ display: 'grid', gap: '6px' }} htmlFor="agent-new-password">
+                <span style={labelStyle}>{t('newPassword')}</span>
+                <input
+                  id="agent-new-password"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  minLength={6}
+                  required
+                  disabled={changingPassword}
+                  autoComplete="new-password"
+                />
+                <small style={{ color: '#64748b' }}>{t('temporaryPasswordMinimumLength')}</small>
+              </label>
+
+              <label style={{ display: 'grid', gap: '6px' }} htmlFor="agent-confirm-password">
+                <span style={labelStyle}>{t('confirmNewPassword')}</span>
+                <input
+                  id="agent-confirm-password"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  minLength={6}
+                  required
+                  disabled={changingPassword}
+                  autoComplete="new-password"
+                />
+              </label>
+
+              <div>
+                <button
+                  type="submit"
+                  style={buttonStyle}
+                  disabled={changingPassword}
+                >
+                  {changingPassword ? t('saving') : t('changePassword')}
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
 
         {/* BUTTONS */}
