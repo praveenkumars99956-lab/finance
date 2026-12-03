@@ -1189,5 +1189,8 @@
   "agentLoginCreatedSuccessfully": "ಏಜೆಂಟ್ ಲಾಗಿನ್ ರಚಿಸಲಾಗಿದೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಯಶಸ್ವಿಯಾಗಿ ಹೊಂದಿಸಲಾಗಿದೆ.",
   "changePassword": "ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿ",
   "agentChangePasswordDescription": "ನಿಮ್ಮ ಏಜೆಂಟ್ ಖಾತೆಗೆ ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಹೊಂದಿಸಿ.",
-  "passwordChangedSuccessfully": "ಪಾಸ್‌ವರ್ಡ್ ಯಶಸ್ವಿಯಾಗಿ ಬದಲಾಯಿಸಲಾಗಿದೆ."
+  "passwordChangedSuccessfully": "ಪಾಸ್‌ವರ್ಡ್ ಯಶಸ್ವಿಯಾಗಿ ಬದಲಾಯಿಸಲಾಗಿದೆ.",
+  "managementDashboardTitle": "ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಶೀರ್ಷಿಕೆ",
+  "managementDashboardTitleHint": "ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಮುಖ್ಯ ಶೀರ್ಷಿಕೆಯಾಗಿ ತೋರಿಸಲಾಗುತ್ತದೆ. ಡೀಫಾಲ್ಟ್ ಬಳಸಲು ಖಾಲಿ ಬಿಡಿ.",
+  "settingsSavedWithMigrationWarning": "ಕೆಲವು ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ, ಆದರೆ ಎಲ್ಲಾ ಹೊಸ ಕ್ಷೇತ್ರಗಳಿಗೆ ಡೇಟಾಬೇಸ್ ಮೈಗ್ರೇಷನ್ ಅಗತ್ಯವಿದೆ."
 }

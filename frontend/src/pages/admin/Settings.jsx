@@ -24,6 +24,7 @@ function Settings() {
   const [settingsId, setSettingsId] = useState(null)
   const [workspaceId, setWorkspaceId] = useState(null)
   const [businessName, setBusinessName] = useState('FINANCE')
+  const [managementDashboardTitle, setManagementDashboardTitle] = useState('')
   const [currencySymbol, setCurrencySymbol] = useState('₹')
   const [defaultInterestRate, setDefaultInterestRate] = useState('0')
   const [overdueGraceDays, setOverdueGraceDays] = useState('0')
@@ -73,6 +74,7 @@ function Settings() {
     if (data) {
       setSettingsId(data.id)
       setBusinessName(data.business_name || 'FINANCE')
+      setManagementDashboardTitle(data.management_dashboard_title || '')
       setCurrencySymbol(data.currency_symbol || '₹')
       setDefaultInterestRate(String(data.default_interest_rate ?? 0))
       setOverdueGraceDays(String(data.overdue_grace_days ?? 0))
@@ -87,7 +89,7 @@ function Settings() {
   const saveSettings = async (event) => {
     event.preventDefault()
 
-    if (!settingsId || !workspaceId) {
+    if (!workspaceId) {
       notify(t('settingsRecordNotFound'))
       return
     }
@@ -127,27 +129,54 @@ function Settings() {
       updated_at: new Date().toISOString()
     }
 
-    let { error } = await supabase
-      .from('app_settings')
-      .update({
-        ...values,
-        allow_photo_geotagging: allowPhotoGeotagging
-      })
-      .eq('id', settingsId)
-      .eq('workspace_id', workspaceId)
+    const optionalColumns = {
+      allow_photo_geotagging: allowPhotoGeotagging,
+      management_dashboard_title: managementDashboardTitle.trim() || null
+    }
 
+    let payload = { ...values, ...optionalColumns }
     let geotaggingRequiresMigration = false
+    let dashboardTitleRequiresMigration = false
+    let error = null
 
-    if (error && String(error.message).includes('allow_photo_geotagging')) {
-      geotaggingRequiresMigration = true
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      let result
+      if (settingsId) {
+        result = await supabase
+          .from('app_settings')
+          .update(payload)
+          .eq('id', settingsId)
+          .eq('workspace_id', workspaceId)
+      } else {
+        result = await supabase
+          .from('app_settings')
+          .insert({ ...payload, workspace_id: workspaceId })
+          .select('id')
+          .single()
+        if (!result.error && result.data?.id) {
+          setSettingsId(result.data.id)
+        }
+      }
 
-      const retry = await supabase
-        .from('app_settings')
-        .update(values)
-        .eq('id', settingsId)
-        .eq('workspace_id', workspaceId)
+      error = result.error
+      if (!error) break
 
-      error = retry.error
+      const message = String(error.message || '')
+      let removed = false
+
+      if (message.includes('allow_photo_geotagging') && 'allow_photo_geotagging' in payload) {
+        geotaggingRequiresMigration = true
+        delete payload.allow_photo_geotagging
+        removed = true
+      }
+
+      if (message.includes('management_dashboard_title') && 'management_dashboard_title' in payload) {
+        dashboardTitleRequiresMigration = true
+        delete payload.management_dashboard_title
+        removed = true
+      }
+
+      if (!removed) break
     }
 
     if (error) {
@@ -157,9 +186,22 @@ function Settings() {
       return
     }
 
+    const savedTitle = managementDashboardTitle.trim()
+    try {
+      if (workspaceId) localStorage.setItem('finance.lastWorkspaceId', workspaceId)
+      const scopedKey = workspaceId ? 'finance.managementDashboardTitle.' + workspaceId : null
+      if (savedTitle) {
+        localStorage.setItem('finance.managementDashboardTitle', savedTitle)
+        if (scopedKey) localStorage.setItem(scopedKey, savedTitle)
+      } else {
+        localStorage.removeItem('finance.managementDashboardTitle')
+        if (scopedKey) localStorage.removeItem(scopedKey)
+      }
+    } catch {}
+
     notify(
-      geotaggingRequiresMigration
-        ? t('photoGeotaggingSettingUnavailable')
+      geotaggingRequiresMigration || dashboardTitleRequiresMigration
+        ? t('settingsSavedWithMigrationWarning', 'Some settings were saved, but a database migration is required for all new fields.')
         : t('settingsSavedSuccessfully')
     )
     await loadSettings()
@@ -258,6 +300,24 @@ function Settings() {
                 onChange={(e) => setCurrencySymbol(e.target.value)}
                 maxLength={5}
                 required
+              />
+            </div>
+          </div>
+
+          <div className="modern-form-row">
+            <div className="modern-field">
+              <label htmlFor="managementDashboardTitle">
+                {t('managementDashboardTitle', 'Admin Dashboard Title')}
+              </label>
+              <span className="text-sm text-secondary">
+                {t('managementDashboardTitleHint', 'Shown as the main title on the Admin Dashboard. Leave empty to use the default.')}
+              </span>
+              <input
+                id="managementDashboardTitle"
+                type="text"
+                value={managementDashboardTitle}
+                onChange={(e) => setManagementDashboardTitle(e.target.value)}
+                placeholder={t('managementDashboard', 'Management & Liquidity Matrix')}
               />
             </div>
           </div>

@@ -1,13 +1,57 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useDashboardMetrics } from '../../hooks/useDashboardMetrics'
+import { supabase } from '../../services/supabase'
+import { getCurrentWorkspaceId } from '../../services/workspaces'
 
 function AdminDashboard() {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const dashboardMetrics = useDashboardMetrics()
   const [activePortalFilter, setActivePortalFilter] = useState('all')
+  const [dashboardTitle, setDashboardTitle] = useState(() => {
+    try {
+      const ws = localStorage.getItem('finance.lastWorkspaceId') || ''
+      const scoped = ws ? localStorage.getItem('finance.managementDashboardTitle.' + ws) : ''
+      return scoped || localStorage.getItem('finance.managementDashboardTitle') || ''
+    } catch { return '' }
+  })
+
+  useEffect(() => {
+    let active = true
+    const loadTitle = async () => {
+      try {
+        const workspaceId = await getCurrentWorkspaceId()
+        const { data, error } = await supabase
+          .from('app_settings')
+          .select('management_dashboard_title')
+          .eq('workspace_id', workspaceId)
+          .order('id', { ascending: true })
+          .limit(1)
+          .maybeSingle()
+        if (!error && active) {
+          const nextTitle = String(data?.management_dashboard_title || '').trim()
+          setDashboardTitle(nextTitle)
+          try {
+            localStorage.setItem('finance.lastWorkspaceId', workspaceId)
+            const scopedKey = 'finance.managementDashboardTitle.' + workspaceId
+            if (nextTitle) {
+              localStorage.setItem(scopedKey, nextTitle)
+              localStorage.setItem('finance.managementDashboardTitle', nextTitle)
+            } else {
+              localStorage.removeItem(scopedKey)
+              localStorage.removeItem('finance.managementDashboardTitle')
+            }
+          } catch {}
+        }
+      } catch {
+        // Use default title when settings cannot be loaded.
+      }
+    }
+    loadTitle()
+    return () => { active = false }
+  }, [])
 
   return (
     <div className="admin-dashboard-page">
@@ -20,7 +64,7 @@ function AdminDashboard() {
               {t('adminPanel', 'Admin Panel')}
             </span>
             <h1 className="text-2xl font-bold text-white leading-tight">
-              {t('managementDashboard', 'Management & Liquidity Matrix')}
+              {dashboardTitle || t('managementDashboard', 'Management & Liquidity Matrix')}
             </h1>
             <p className="text-white/70 text-sm max-w-3xl">
               {t('dashboardDescription', 'Real-time loan administration, recovery orchestration & automated settlements.')}

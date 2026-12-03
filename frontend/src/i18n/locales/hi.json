@@ -1189,5 +1189,8 @@
   "agentLoginCreatedSuccessfully": "एजेंट लॉगिन बनाया गया और पासवर्ड सफलतापूर्वक सेट किया गया।",
   "changePassword": "पासवर्ड बदलें",
   "agentChangePasswordDescription": "अपने एजेंट खाते के लिए नया पासवर्ड सेट करें।",
-  "passwordChangedSuccessfully": "पासवर्ड सफलतापूर्वक बदल दिया गया।"
+  "passwordChangedSuccessfully": "पासवर्ड सफलतापूर्वक बदल दिया गया।",
+  "managementDashboardTitle": "एडमिन डैशबोर्ड शीर्षक",
+  "managementDashboardTitleHint": "एडमिन डैशबोर्ड पर मुख्य शीर्षक के रूप में दिखाया जाता है। डिफ़ॉल्ट उपयोग करने के लिए खाली छोड़ें।",
+  "settingsSavedWithMigrationWarning": "कुछ सेटिंग्स सहेजी गईं, लेकिन सभी नए फ़ील्ड के लिए डेटाबेस माइग्रेशन आवश्यक है।"
 }

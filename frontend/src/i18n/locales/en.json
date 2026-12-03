@@ -1189,5 +1189,8 @@
   "agentLoginCreatedSuccessfully": "Agent login created and password set successfully.",
   "changePassword": "Change Password",
   "agentChangePasswordDescription": "Set a new password for your agent account.",
-  "passwordChangedSuccessfully": "Password changed successfully."
+  "passwordChangedSuccessfully": "Password changed successfully.",
+  "managementDashboardTitle": "Admin Dashboard Title",
+  "managementDashboardTitleHint": "Shown as the main title on the Admin Dashboard. Leave empty to use the default.",
+  "settingsSavedWithMigrationWarning": "Some settings were saved, but a database migration is required for all new fields."
 }

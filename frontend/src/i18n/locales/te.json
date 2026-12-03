@@ -314,10 +314,10 @@
   "remainingAmount": "మిగిలిన మొత్తం",
   "save": "భద్రపరచు",
   "id": "ఐడి",
-  "createNewCustomer": "కొత్త కస్టమర్\u200cని సృష్టించు",
+  "createNewCustomer": "కొత్త కస్టమర్‌ని సృష్టించు",
   "default_interest_rate": "డిఫాల్ట్ వడ్డీ రేటు",
-  "editWeeklyLoan": "వారపు లోన్\u200cని సవరించు",
-  "saveWeeklyFinance": "వారపు ఫైనాన్స్\u200cని భద్రపరచు",
+  "editWeeklyLoan": "వారపు లోన్‌ని సవరించు",
+  "saveWeeklyFinance": "వారపు ఫైనాన్స్‌ని భద్రపరచు",
   "weeklyFinanceNotCreatedCorrectly": "వారపు ఫైనాన్స్ భద్రపరచలేరు.",
   "weeklyFinanceUpdatedSuccessfully": "వారపు లోన్ {{financeId}} విజయవంతంగా భద్రపరచబడింది",
   "monthlyFinanceNotCreatedCorrectly": "నెలసరి ఫైనాన్స్ భద్రపరచలేరు.",
@@ -1189,5 +1189,8 @@
   "agentLoginCreatedSuccessfully": "ఏజెంట్ లాగిన్ సృష్టించబడింది మరియు పాస్‌వర్డ్ విజయవంతంగా సెట్ చేయబడింది.",
   "changePassword": "పాస్‌వర్డ్ మార్చండి",
   "agentChangePasswordDescription": "మీ ఏజెంట్ ఖాతా కోసం కొత్త పాస్‌వర్డ్ సెట్ చేయండి.",
-  "passwordChangedSuccessfully": "పాస్‌వర్డ్ విజయవంతంగా మార్చబడింది."
+  "passwordChangedSuccessfully": "పాస్‌వర్డ్ విజయవంతంగా మార్చబడింది.",
+  "managementDashboardTitle": "అడ్మిన్ డాష్‌బోర్డ్ శీర్షిక",
+  "managementDashboardTitleHint": "అడ్మిన్ డాష్‌బోర్డ్‌లో ప్రధాన శీర్షికగా చూపబడుతుంది. డిఫాల్ట్‌ను ఉపయోగించడానికి ఖాళీగా ఉంచండి.",
+  "settingsSavedWithMigrationWarning": "కొన్ని సెట్టింగ్‌లు సేవ్ చేయబడ్డాయి, కానీ అన్ని కొత్త ఫీల్డ్‌లకు డేటాబేస్ మైగ్రేషన్ అవసరం."
 }

@@ -1189,5 +1189,8 @@
   "agentLoginCreatedSuccessfully": "முகவர் உள்நுழைவு உருவாக்கப்பட்டு கடவுச்சொல் வெற்றிகரமாக அமைக்கப்பட்டது.",
   "changePassword": "கடவுச்சொல்லை மாற்று",
   "agentChangePasswordDescription": "உங்கள் முகவர் கணக்கிற்கு புதிய கடவுச்சொல்லை அமைக்கவும்.",
-  "passwordChangedSuccessfully": "கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது."
+  "passwordChangedSuccessfully": "கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது.",
+  "managementDashboardTitle": "நிர்வாக முகப்புப் பலகை தலைப்பு",
+  "managementDashboardTitleHint": "நிர்வாக முகப்புப் பலகையில் முக்கிய தலைப்பாக காட்டப்படும். இயல்புநிலையைப் பயன்படுத்த காலியாக விடவும்.",
+  "settingsSavedWithMigrationWarning": "சில அமைப்புகள் சேமிக்கப்பட்டன, ஆனால் அனைத்து புதிய புலங்களுக்கும் தரவுத்தள இடம்பெயர்வு தேவை."
 }

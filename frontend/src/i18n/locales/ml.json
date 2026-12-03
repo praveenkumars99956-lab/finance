@@ -1189,5 +1189,8 @@
   "agentLoginCreatedSuccessfully": "ഏജന്റ് ലോഗിൻ സൃഷ്ടിക്കുകയും പാസ്‍വേഡ് വിജയകരമായി സജ്ജമാക്കുകയും ചെയ്തു.",
   "changePassword": "പാസ്‍വേഡ് മാറ്റുക",
   "agentChangePasswordDescription": "നിങ്ങളുടെ ഏജന്റ് അക്കൗണ്ടിനായി പുതിയ പാസ്‍വേഡ് സജ്ജമാക്കുക.",
-  "passwordChangedSuccessfully": "പാസ്‍വേഡ് വിജയകരമായി മാറ്റി."
+  "passwordChangedSuccessfully": "പാസ്‍വേഡ് വിജയകരമായി മാറ്റി.",
+  "managementDashboardTitle": "അഡ്മിൻ ഡാഷ്ബോർഡ് ശീർഷകം",
+  "managementDashboardTitleHint": "അഡ്മിൻ ഡാഷ്ബോർഡിൽ പ്രധാന ശീർഷകമായി കാണിക്കുന്നു. സ്ഥിരസ്ഥിതി ഉപയോഗിക്കാൻ ശൂന്യമായി ഇടുക.",
+  "settingsSavedWithMigrationWarning": "ചില ക്രമീകരണങ്ങൾ സംരക്ഷിച്ചു, പക്ഷേ എല്ലാ പുതിയ ഫീൽഡുകൾക്കും ഡാറ്റാബേസ് മൈഗ്രേഷൻ ആവശ്യമാണ്."
 }
