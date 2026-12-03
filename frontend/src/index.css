@@ -9117,3 +9117,33 @@ table {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   SCROLL REVEAL (desktop + mobile)
+   Progressive enhancement: content is visible
+   unless a reveal container marks it ready.
+   ========================================= */
+.reveal-ready .scroll-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal-ready .scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready .scroll-reveal,
+  .reveal-ready .scroll-reveal.is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+}

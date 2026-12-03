@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../services/supabase'
 import { clearAuth, selectAuth } from '../store/slices/authSlice'
 import { notify } from '../utils/notify'
+import useScrollReveal from '../hooks/useScrollReveal'
 
 const navItems = [
   { to: '/agent', labelKey: 'dashboard', fallback: 'Dashboard', icon: 'space_dashboard', end: true },
@@ -33,6 +34,8 @@ export default function AgentLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const portalRef = useRef(null)
   const headerRef = useRef(null)
+  const contentRef = useRef(null)
+  useScrollReveal(contentRef, [location.pathname])
 
   const role = auth?.access?.role || 'agent'
   const displayName = agent?.full_name || auth?.profile?.fullName || auth?.user?.email || t('agent', 'Agent')
@@ -308,7 +311,7 @@ export default function AgentLayout() {
           </div>
         </aside>
 
-        <main className="agent-main" style={{ flex: 1, minWidth: 0, padding: '1rem', boxSizing: 'border-box' }}>
+        <main ref={contentRef} className="agent-main" style={{ flex: 1, minWidth: 0, padding: '1rem', boxSizing: 'border-box' }}>
           <Outlet />
         </main>
       </div>

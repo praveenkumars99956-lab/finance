@@ -1,8 +1,9 @@
 import { notify } from '../utils/notify'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, Outlet, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../services/supabase'
+import useScrollReveal from '../hooks/useScrollReveal'
 
 const navigationGroups = [
   {
@@ -45,6 +46,8 @@ function AdminLayout() {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const contentRef = useRef(null)
+  useScrollReveal(contentRef, [pathname])
 
   useEffect(() => {
     setSidebarOpen(false)
@@ -166,7 +169,7 @@ function AdminLayout() {
 
       {/* Main content area */}
       <div className="admin-main">
-        <main className="admin-content flex flex-col page-bg">
+        <main ref={contentRef} className="admin-content flex flex-col page-bg">
           {pathname !== '/admin' && (
             <nav className="admin-breadcrumb" aria-label={t('dashboard')}>
               <Link to="/admin" className="admin-breadcrumb-link">
