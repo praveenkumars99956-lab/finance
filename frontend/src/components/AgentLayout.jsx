@@ -60,6 +60,18 @@ export default function AgentLayout() {
 
         if (!active) return
         if (error) throw error
+
+        if (
+          data &&
+          String(data.status || '').trim().toLowerCase() !== 'active'
+        ) {
+          notify(t('agentAccountInactive'))
+          await supabase.auth.signOut({ scope: 'local' })
+          if (!active) return
+          navigate('/', { replace: true })
+          return
+        }
+
         setAgent(data || null)
         setStatus(navigator.onLine ? 'online' : 'offline')
         setLastValidatedAt(new Date())

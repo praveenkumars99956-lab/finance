@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
+import { getLocale } from '../../utils/money'
 
 function AgentProfile() {
   const navigate = useNavigate()
@@ -90,11 +91,26 @@ function AgentProfile() {
       if (agentError) {
         console.error('Agent error:', agentError)
         notify(t('unableLoadAgentProfile'))
+        await supabase.auth.signOut({ scope: 'local' })
+        navigate('/', { replace: true })
         return
       }
 
       if (!agentData) {
         notify(t('agentAccountNotFound'))
+        await supabase.auth.signOut({ scope: 'local' })
+        navigate('/', { replace: true })
+        return
+      }
+
+      if (
+        String(agentData.status || '')
+          .trim()
+          .toLowerCase() !== 'active'
+      ) {
+        notify(t('agentAccountInactive'))
+        await supabase.auth.signOut({ scope: 'local' })
+        navigate('/', { replace: true })
         return
       }
 
@@ -116,7 +132,7 @@ function AgentProfile() {
     e.preventDefault()
 
     if (newPassword.length < 6) {
-      notify(t('temporaryPasswordMinimumLength'))
+      notify(t('passwordChangeMinimumLength'))
       return
     }
 
@@ -141,7 +157,7 @@ function AgentProfile() {
       notify(t('passwordChangedSuccessfully'))
     } catch (error) {
       console.error('CHANGE PASSWORD ERROR:', error)
-      notify(error?.message || t('agentPasswordResetFailed'))
+      notify(error?.message || t('passwordChangeFailed'))
     } finally {
       setChangingPassword(false)
     }
@@ -152,12 +168,7 @@ function AgentProfile() {
       return '-'
     }
 
-    const locale = {
-      en: 'en-IN',
-      ta: 'ta-IN',
-      hi: 'hi-IN',
-      ml: 'ml-IN'
-    }[i18n.resolvedLanguage] || 'en-IN'
+    const locale = getLocale(i18n.resolvedLanguage)
 
     return new Date(value).toLocaleDateString(locale)
   }
@@ -285,7 +296,7 @@ function AgentProfile() {
             </div>
 
             <h2 style={{ marginBottom: '5px' }}>
-              {agent?.full_name || 'Agent'}
+              {agent?.full_name || t('agent')}
             </h2>
 
             <p>

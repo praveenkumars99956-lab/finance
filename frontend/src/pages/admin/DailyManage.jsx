@@ -49,6 +49,11 @@ function DailyManage() {
   async function loadEverything() {
     setLoading(true)
 
+    if (!financeId) {
+      setLoading(false)
+      return
+    }
+
     // FINANCE
     const { data: financeData, error: financeError } = await supabase
       .from('finance_records')

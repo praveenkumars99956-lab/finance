@@ -54,6 +54,11 @@ function MonthlyManage() {
   async function loadEverything(active = true) {
     setLoading(true)
 
+    if (!financeId) {
+      setLoading(false)
+      return
+    }
+
     // MONTHLY FINANCE
     const { data: financeData, error: financeError } = await supabase
       .from('finance_records')

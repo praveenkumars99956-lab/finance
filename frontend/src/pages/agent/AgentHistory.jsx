@@ -1,4 +1,5 @@
-import { formatMoney as formatMoneyValue } from '../../utils/money'
+import { formatMoney as formatMoneyValue, getLocale } from '../../utils/money'
+import { getLocalDateString } from '../../utils/localDate'
 import { notify } from '../../utils/notify'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -379,7 +380,7 @@ function AgentHistory() {
       )
 
     return date.toLocaleDateString(
-      { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', ml: 'ml-IN' }[i18n.resolvedLanguage] || 'en-IN'
+      getLocale(i18n.resolvedLanguage)
     )
   }
 
@@ -469,10 +470,7 @@ function AgentHistory() {
   // TODAY COLLECTION
   // =========================================
 
-  const today =
-    new Date()
-      .toISOString()
-      .split('T')[0]
+  const today = getLocalDateString()
 
   const todayPayments =
     payments.filter(

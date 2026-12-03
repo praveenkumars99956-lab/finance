@@ -1,4 +1,4 @@
-import { formatMoney as formatMoneyValue } from '../../utils/money'
+import { formatMoney as formatMoneyValue, getLocale } from '../../utils/money'
 import { notify } from '../../utils/notify'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -313,7 +313,7 @@ function AgentPending() {
       )
 
     return date.toLocaleDateString(
-      { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', ml: 'ml-IN' }[i18n.resolvedLanguage] || 'en-IN'
+      getLocale(i18n.resolvedLanguage)
     )
   }
 

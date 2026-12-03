@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
 import { filterAssignedFinance } from '../../services/agentAssignments'
+import { sumStoredOutstanding } from '../../services/loanBalances'
 
 function AgentCustomers() {
   const navigate = useNavigate()
@@ -363,15 +364,7 @@ function AgentCustomers() {
   // TOTALS
   // =========================================
 
-  const totalPending =
-    records.reduce(
-      (total, record) =>
-        total +
-        Number(
-          record.pending || 0
-        ),
-      0
-    )
+  const totalPending = sumStoredOutstanding(records)
 
   const totalCollected =
     records.reduce(

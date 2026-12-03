@@ -56,6 +56,11 @@ function WeeklyManage() {
   async function loadEverything(active = true) {
     setLoading(true)
 
+    if (!financeId) {
+      setLoading(false)
+      return
+    }
+
     // WEEKLY FINANCE
     const {
       data: financeData,

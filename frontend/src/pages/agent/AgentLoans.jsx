@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
 import { filterAssignedFinance } from '../../services/agentAssignments'
+import { sumStoredOutstanding } from '../../services/loanBalances'
 
 function AgentLoans() {
   const navigate = useNavigate()
@@ -373,13 +374,7 @@ function AgentLoans() {
       0
     )
 
-  const totalPending =
-    records.reduce(
-      (total, record) =>
-        total +
-        Number(record.pending || 0),
-      0
-    )
+  const totalPending = sumStoredOutstanding(records)
 
   // =========================================
   // OPEN COLLECTION
@@ -585,7 +580,7 @@ function AgentLoans() {
                         record
                           .collection_categories
                           ?.category_name ||
-                        'Not Assigned'
+                        t('notAssigned')
 
                       const pendingAmount = Number(record.pending || 0)
                       const isInterestOnly = String(record.finance_type || '').toLowerCase() === 'interest_only'

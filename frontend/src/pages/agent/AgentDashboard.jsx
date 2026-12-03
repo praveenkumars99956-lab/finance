@@ -1,10 +1,12 @@
 import { notify } from '../../utils/notify'
-import { formatMoney as formatMoneyValue } from '../../utils/money'
+import { formatMoney as formatMoneyValue, getLocale } from '../../utils/money'
+import { getLocalDateString } from '../../utils/localDate'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
 import { filterAssignedFinance, getAssignedFinanceTypes } from '../../services/agentAssignments'
+import { sumStoredOutstanding } from '../../services/loanBalances'
 
 function AgentDashboard() {
   const navigate = useNavigate()
@@ -206,7 +208,7 @@ function AgentDashboard() {
         return
       }
 
-      const today = new Date().toISOString().split('T')[0]
+      const today = getLocalDateString()
       const { data: financeData, error: financeError } = await supabase
         .from('finance_records')
         .select(`
@@ -304,7 +306,7 @@ function AgentDashboard() {
     if (!value) return '-'
     const dateValue = String(value).split('T')[0]
     return new Date(`${dateValue}T00:00:00`).toLocaleDateString(
-      { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', ml: 'ml-IN' }[i18n.resolvedLanguage] || 'en-IN'
+      getLocale(i18n.resolvedLanguage)
     )
   }
   const getLoanName = (type) => {
@@ -357,7 +359,7 @@ function AgentDashboard() {
   // UI
   // =========================================
 
-  const totalTaskPending = todayTasks.reduce((sum, r) => sum + Number(r.pending || 0), 0)
+  const totalTaskPending = sumStoredOutstanding(todayTasks)
 
   return (
     <div className="customer-profile-page">
@@ -375,7 +377,7 @@ function AgentDashboard() {
             </p>
             {lastRefreshed && (
               <small style={{ display: 'block', opacity: 0.7 }}>
-                {t('lastRefreshed')}: {lastRefreshed.toLocaleTimeString({ en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', ml: 'ml-IN' }[i18n.resolvedLanguage] || 'en-IN')}
+                {t('lastRefreshed')}: {lastRefreshed.toLocaleTimeString(getLocale(i18n.resolvedLanguage))}
               </small>
             )}
           </div>
@@ -403,7 +405,7 @@ function AgentDashboard() {
         <div className="daily-manage-summary" style={{ marginBottom: '1rem' }}>
           <div><span>{t('dueToday', 'Due today')}</span><strong>{todayTasks.length}</strong></div>
           <div><span>{t('totalPending', 'Total pending')}</span><strong>₹{formatMoney(totalTaskPending)}</strong></div>
-          <div><span>{t('lastUpdated', 'Last updated')}</span><strong>{tasksLastRefreshed ? tasksLastRefreshed.toLocaleTimeString({ en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', ml: 'ml-IN' }[i18n.resolvedLanguage] || 'en-IN') : '-'}</strong></div>
+          <div><span>{t('lastUpdated', 'Last updated')}</span><strong>{tasksLastRefreshed ? tasksLastRefreshed.toLocaleTimeString(getLocale(i18n.resolvedLanguage)) : '-'}</strong></div>
         </div>
 
         {todayTasks.length === 0 ? (

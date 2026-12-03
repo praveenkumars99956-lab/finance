@@ -64,6 +64,11 @@ function InterestOnlyManage() {
     try {
       setLoading(true)
 
+      if (!financeId) {
+        setLoading(false)
+        return
+      }
+
       const { data: financeData, error: financeError } = await supabase
         .from('finance_records')
         .select('*')

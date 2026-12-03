@@ -1,10 +1,12 @@
-import { formatMoney as formatMoneyValue } from '../../utils/money'
+import { formatMoney as formatMoneyValue, getLocale } from '../../utils/money'
+import { getLocalDateString } from '../../utils/localDate'
 import { notify } from '../../utils/notify'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
 import { filterAssignedFinance } from '../../services/agentAssignments'
+import { sumStoredOutstanding } from '../../services/loanBalances'
 
 function AgentToday() {
   const navigate = useNavigate()
@@ -211,10 +213,7 @@ function AgentToday() {
       // TODAY
       // =====================================
 
-      const today =
-        new Date()
-          .toISOString()
-          .split('T')[0]
+      const today = getLocalDateString()
 
       // =====================================
       // LOAD ASSIGNED FINANCE RECORDS
@@ -345,7 +344,7 @@ function AgentToday() {
       )
 
     return date.toLocaleDateString(
-      { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', ml: 'ml-IN' }[i18n.resolvedLanguage] || 'en-IN'
+      getLocale(i18n.resolvedLanguage)
     )
   }
 
@@ -425,15 +424,7 @@ function AgentToday() {
   // TOTAL PENDING
   // =========================================
 
-  const totalPending =
-    records.reduce(
-      (total, record) =>
-        total +
-        Number(
-          record.pending || 0
-        ),
-      0
-    )
+  const totalPending = sumStoredOutstanding(records)
 
   // =========================================
   // OPEN COLLECTION
@@ -541,7 +532,7 @@ function AgentToday() {
 
             <strong>
               {new Date().toLocaleDateString(
-                { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', ml: 'ml-IN' }[i18n.resolvedLanguage] || 'en-IN'
+                getLocale(i18n.resolvedLanguage)
               )}
             </strong>
           </div>

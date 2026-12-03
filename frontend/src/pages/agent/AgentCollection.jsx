@@ -1,4 +1,5 @@
-import { formatMoney as formatMoneyValue } from '../../utils/money'
+import { formatMoney as formatMoneyValue, getLocale } from '../../utils/money'
+import { getLocalDateString as getLocalDate } from '../../utils/localDate'
 import {
   getCollectedAmount,
   getInstallmentAmount,
@@ -17,12 +18,6 @@ import {
   getBalanceForDate,
   getPaymentLimitForDate
 } from '../../services/loanBalances'
-
-function getLocalDate() {
-  const date = new Date()
-  date.setMinutes(date.getMinutes() - date.getTimezoneOffset())
-  return date.toISOString().slice(0, 10)
-}
 
 function getMinimumPaymentDate(finance) {
   const entryDate = String(
@@ -230,7 +225,7 @@ function AgentCollection() {
     )
 
     return date.toLocaleDateString(
-      { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', ml: 'ml-IN' }[i18n.resolvedLanguage] || 'en-IN'
+      getLocale(i18n.resolvedLanguage)
     )
   }
 
@@ -356,9 +351,13 @@ function AgentCollection() {
 
     if (amount > paymentLimit) {
       notify(
-        t('collectionExceedsInterestDue', {
-          amount: formatMoney(paymentLimit)
-        })
+        isInterestOnlyLoan
+          ? t('collectionExceedsInterestDue', {
+              amount: formatMoney(paymentLimit)
+            })
+          : t('paymentCannotExceedPending', {
+              amount: formatMoney(paymentLimit)
+            })
       )
       return
     }
@@ -571,9 +570,9 @@ function AgentCollection() {
   )
   const interestRate = Number(finance.interest_rate ?? 0)
   const interestAmount = Number(
-    finance.interest_amount ??
-      finance.interest_accrual ??
+    finance.interest_accrual ??
       finance.interest_due ??
+      finance.interest_amount ??
       0
   )
   const interestPer30Days = Math.round(

@@ -575,11 +575,12 @@ function AgentSettlement() {
 
             <div>
 
-              <label>
+              <label htmlFor="settlement-date">
                 {t('settlementDate')} *
               </label>
 
               <input
+                id="settlement-date"
                 type="date"
                 value={
                   settlementDate
