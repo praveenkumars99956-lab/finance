@@ -181,7 +181,7 @@ test('record collection form fits a phone screen', async ({
       submit: box(document.querySelector('.agent-collection-submit')),
       dayButtons: calendar
         ? Array.from(calendar.querySelectorAll('button'))
-            .filter((button) => /^\d+$/.test((button.textContent || '').trim()))
+            .filter((button) => /^(?:[1-9]|[12]\d|3[01])$/.test((button.textContent || '').trim()))
             .map(box)
         : []
     }
