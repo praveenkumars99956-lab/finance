@@ -597,7 +597,7 @@ describe('Monthly live list edit', () => {
     ).toBe('1500')
   })
 
-  it('keeps the rate unchanged when the interest amount is edited', async () => {
+  it('derives the rate from the interest amount on edit', async () => {
     await openEditForm()
 
     const rate = screen.getByDisplayValue('2')
@@ -613,7 +613,8 @@ describe('Monthly live list edit', () => {
       expect(interestAmount.value).toBe('6000')
     })
 
-    expect(rate.value).toBe('2')
+    // 6000 * 100 / (50000 * 12) = 1%
+    expect(rate.value).toBe('1')
 
     fireEvent.change(screen.getByDisplayValue('50000'), {
       target: { value: '60000' }
@@ -622,7 +623,8 @@ describe('Monthly live list edit', () => {
       target: { value: '10' }
     })
 
-    expect(rate.value).toBe('2')
+    // The derived rate is kept in sync: 6000 * 100 / (60000 * 10) = 1%
+    expect(rate.value).toBe('1')
     expect(interestAmount.value).toBe('6000')
   })
 

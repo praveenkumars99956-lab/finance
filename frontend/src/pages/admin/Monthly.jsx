@@ -11,7 +11,10 @@ import SelectMenu from '../../components/SelectMenu'
 import { generateCustomerId } from '../../utils/customerId'
 import { isValidPhone, normalizePhone } from '../../utils/phone'
 import { useMobileFormReveal } from '../../hooks/useMobileFormReveal'
-import { normalizeInterestInput } from '../../utils/interestRate'
+import {
+  normalizeInterestInput,
+  rateFromInterestAmount
+} from '../../utils/interestRate'
 import CustomerAutocomplete, {
   getTrimmedCustomerName
 } from '../../components/CustomerAutocomplete'
@@ -937,7 +940,16 @@ function Monthly() {
       // Keep the stored interest/rate from the loaded loan. The flag is
       // consumed so later user edits recalculate as usual.
       editLoadRef.current = false
-    } else if (!interestAmountEdited.current) {
+    } else if (interestAmountEdited.current) {
+      const derivedRate = rateFromInterestAmount(
+        interestAmount,
+        principal,
+        numberOfMonths || 1
+      )
+      if (derivedRate !== interestRate) {
+        setInterestRate(derivedRate)
+      }
+    } else {
       setInterestAmount(
         interest
       )
@@ -2862,6 +2874,13 @@ function Monthly() {
                   )
                   interestAmountEdited.current = true
                   setInterestAmount(value)
+                  setInterestRate(
+                    rateFromInterestAmount(
+                      value,
+                      principal,
+                      numberOfMonths || 1
+                    )
+                  )
                 }}
               />
 

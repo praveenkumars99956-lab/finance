@@ -51,7 +51,7 @@ describe('monthly form interactions', () => {
     }
   })
 
-  it('does not recalculate the monthly rate from the interest amount', () => {
+  it('recalculates the monthly rate from the interest amount', () => {
     const principal = section(
       monthly,
       '{/* PRINCIPAL */}',
@@ -68,9 +68,10 @@ describe('monthly form interactions', () => {
       '{/* START DATE */}'
     )
 
-    expect(monthly).not.toMatch(/rateFromInterestAmount\(/u)
-    expect(amount).not.toMatch(/setInterestRate\(/)
+    expect(monthly).toMatch(/rateFromInterestAmount\(/u)
+    expect(amount).toMatch(/setInterestRate\(/)
     expect(amount).toMatch(/interestAmountEdited\.current = true/)
+    expect(amount).toMatch(/numberOfMonths\s*\|\|\s*1/)
 
     for (const input of [principal, months]) {
       expect(input).not.toMatch(/setInterestRate\(/)

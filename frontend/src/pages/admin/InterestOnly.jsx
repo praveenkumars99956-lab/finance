@@ -1950,11 +1950,7 @@ function InterestOnly() {
           <button
             type="submit"
             className="record-payment-button"
-            disabled={
-              saving ||
-              categoryLoading ||
-              !collectionCategoryId
-            }
+            disabled={saving || categoryLoading}
           >
             {
               saving
