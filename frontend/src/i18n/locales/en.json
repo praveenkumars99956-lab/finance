@@ -1154,5 +1154,21 @@
   "open": "Open",
   "profile": "Profile",
   "savedOfflineWillSync": "Saved on this device. It will sync automatically when the connection returns.",
-  "totalLoans": "Total loans in collection"
+  "totalLoans": "Total loans in collection",
+  "recycleBin": "Recycle Bin",
+  "recycleBinDescription": "Deleted admin records can be restored or permanently removed here.",
+  "recycleBinEmpty": "The recycle bin is empty.",
+  "recycleBinItem": "Item",
+  "recycleBinType": "Type",
+  "recycleBinDeletedAt": "Deleted at",
+  "recycleBinActions": "Actions",
+  "recycleBinRestore": "Restore",
+  "recycleBinDeleteForever": "Delete forever",
+  "recycleBinCaptureFailed": "Could not save this item to the recycle bin. The delete was cancelled. {{message}}",
+  "recycleBinRestoredSuccessfully": "Item restored successfully.",
+  "recycleBinRestoreFailed": "Could not restore this item. {{message}}",
+  "recycleBinPurgedSuccessfully": "Item permanently deleted.",
+  "recycleBinPurgeFailed": "Could not delete this item permanently. {{message}}",
+  "confirmRestoreRecycleItem": "Restore {{label}}?",
+  "confirmPurgeRecycleItem": "Permanently delete {{label}}? This cannot be undone."
 }

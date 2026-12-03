@@ -1154,5 +1154,21 @@
   "workspaceInformation": "Workspace Information",
   "workspaceId": "Workspace ID",
   "lastUpdated": "Last Updated",
-  "notAvailable": "Not available"
+  "notAvailable": "అందుబాటులో లేదు",
+  "recycleBin": "రిసైకిల్ బిన్",
+  "recycleBinDescription": "తొలగించిన అడ్మిన్ రికార్డులను ఇక్కడ నుంచి పునరుద్ధరించవచ్చు లేదా శాశ్వతంగా తొలగించవచ్చు.",
+  "recycleBinEmpty": "రిసైకిల్ బిన్ ఖాలీగా ఉంది.",
+  "recycleBinItem": "అంశం",
+  "recycleBinType": "రకం",
+  "recycleBinDeletedAt": "తొలగించిన సమయం",
+  "recycleBinActions": "చర్యలు",
+  "recycleBinRestore": "పునరుద్ధరించు",
+  "recycleBinDeleteForever": "శాశ్వతంగా తొలగించు",
+  "recycleBinCaptureFailed": "ఈ అంశాన్ని రిసైకిల్ బిన్ లో భద్రపరచలేకపోయాం. తొలగింపు రద్దు చేయబడింది. {{message}}",
+  "recycleBinRestoredSuccessfully": "అంశం విజయవంతంగా పునరుద్ధరించబడింది.",
+  "recycleBinRestoreFailed": "ఈ అంశాన్ని పునరుద్ధరించలేకపోయాం. {{message}}",
+  "recycleBinPurgedSuccessfully": "అంశం శాశ్వతంగా తొలగించబడింది.",
+  "recycleBinPurgeFailed": "ఈ అంశాన్ని శాశ్వతంగా తొలగించలేకపోయాం. {{message}}",
+  "confirmRestoreRecycleItem": "{{label}} ని పునరుద్ధరించాలా?",
+  "confirmPurgeRecycleItem": "{{label}} ని శాశ్వతంగా తొలగించాలా? దీన్ని తిరిగి పొందలేరు."
 }

@@ -28,6 +28,8 @@ export async function deleteFinanceRecord({
 
   if (!confirmed) return false
 
+  // A database trigger snapshots the authoritative row, schedule, and payment
+  // history inside the same transaction as this delete.
   const { error } = await supabase
     .from('finance_records')
     .delete()

@@ -1154,5 +1154,21 @@
   "workspaceInformation": "Workspace Information",
   "workspaceId": "Workspace ID",
   "lastUpdated": "Last Updated",
-  "notAvailable": "Not available"
+  "notAvailable": "उपलब्ध नहीं है",
+  "recycleBin": "रीसायकल बिन",
+  "recycleBinDescription": "हटाए गए प्रशासन रिकॉर्ड यहाँ से पुनर्स्थापित या स्थायी रूप से हटाए जा सकते हैं।",
+  "recycleBinEmpty": "रीसायकल बिन खाली है।",
+  "recycleBinItem": "आइटम",
+  "recycleBinType": "प्रकार",
+  "recycleBinDeletedAt": "हटाने का समय",
+  "recycleBinActions": "कार्रवाई",
+  "recycleBinRestore": "पुनर्स्थापित करें",
+  "recycleBinDeleteForever": "हमेशा के लिए हटाएँ",
+  "recycleBinCaptureFailed": "यह आइटम रीसायकल बिन में सहेजा नहीं जा सका। हटाना रद्द कर दिया गया। {{message}}",
+  "recycleBinRestoredSuccessfully": "आइटम सफलतापूर्वक पुनर्स्थापित हुआ।",
+  "recycleBinRestoreFailed": "यह आइटम पुनर्स्थापित नहीं हो सका। {{message}}",
+  "recycleBinPurgedSuccessfully": "आइटम स्थायी रूप से हटाया गया।",
+  "recycleBinPurgeFailed": "यह आइटम स्थायी रूप से नहीं हटाया जा सका। {{message}}",
+  "confirmRestoreRecycleItem": "{{label}} को पुनर्स्थापित करें?",
+  "confirmPurgeRecycleItem": "{{label}} को स्थायी रूप से हटाएँ? इसे वापस नहीं लिया जा सकता।"
 }

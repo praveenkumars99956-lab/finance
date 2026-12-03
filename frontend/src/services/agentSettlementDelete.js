@@ -34,6 +34,8 @@ export async function deleteAgentSettlement({
 
   if (!confirmed) return false
 
+  // A database trigger snapshots the authoritative settlement row inside the
+  // same transaction as this delete.
   const { data, error } = await supabase
     .from('agent_settlements')
     .delete()

@@ -1154,5 +1154,21 @@
   "workspaceInformation": "Workspace Information",
   "workspaceId": "Workspace ID",
   "lastUpdated": "Last Updated",
-  "notAvailable": "Not available"
+  "notAvailable": "ലഭ്യമല്ല",
+  "recycleBin": "റീസൈക്കിൾ ബിൻ",
+  "recycleBinDescription": "ഇല്ലാതാക്കിയ അഡ്മിൻ റെക്കോർഡുകൾ ഇവിടെ നിന്ന് പുനഃസ്ഥാപിക്കുകയോ ശാശ്വതമായി നീക്കം ചെയ്യുകയോ ചെയ്യാം.",
+  "recycleBinEmpty": "റീസൈക്കിൾ ബിൻ ശൂന്യമാണ്.",
+  "recycleBinItem": "ഇനം",
+  "recycleBinType": "തരം",
+  "recycleBinDeletedAt": "ഇല്ലാതാക്കിയ സമയം",
+  "recycleBinActions": "പ്രവർത്തനങ്ങൾ",
+  "recycleBinRestore": "പുനഃസ്ഥാപിക്കുക",
+  "recycleBinDeleteForever": "എന്നേക്കും ഇല്ലാതാക്കുക",
+  "recycleBinCaptureFailed": "ഈ ഇനം റീസൈക്കിൾ ബിനിൽ സൂക്ഷിക്കാനായില്ല. ഇല്ലാതാക്കൽ റദ്ദാക്കി. {{message}}",
+  "recycleBinRestoredSuccessfully": "ഇനം വിജയകരമായി പുനഃസ്ഥാപിച്ചു.",
+  "recycleBinRestoreFailed": "ഈ ഇനം പുനഃസ്ഥാപിക്കാനായില്ല. {{message}}",
+  "recycleBinPurgedSuccessfully": "ഇനം ശാശ്വതമായി ഇല്ലാതാക്കി.",
+  "recycleBinPurgeFailed": "ഈ ഇനം ശാശ്വതമായി ഇല്ലാതാക്കാനായില്ല. {{message}}",
+  "confirmRestoreRecycleItem": "{{label}} പുനഃസ്ഥാപിക്കണോ?",
+  "confirmPurgeRecycleItem": "{{label}} എന്നേക്കും ഇല്ലാതാക്കണോ? ഇത് തിരികെ കൊണ്ടുവരാൻ കഴിയില്ല."
 }

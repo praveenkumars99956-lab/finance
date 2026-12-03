@@ -1154,5 +1154,21 @@
   "workspaceInformation": "Workspace Information",
   "workspaceId": "Workspace ID",
   "lastUpdated": "Last Updated",
-  "notAvailable": "Not available"
+  "notAvailable": "ಲಭ್ಯವಿಲ್ಲ",
+  "recycleBin": "ಮರುಬಳಕೆ ಬಿನ್",
+  "recycleBinDescription": "ಅಳಿಸಲಾದ ನಿರ್ವಾಹಕ ದಾಖಲೆಗಳನ್ನು ಇಲ್ಲಿ ಮರುಸ್ಥಾಪಿಸಬಹುದು ಅಥವಾ ಶಾಶ್ವತವಾಗಿ ತೆಗೆದುಹಾಕಬಹುದು.",
+  "recycleBinEmpty": "ಮರುಬಳಕೆ ಬಿನ್ ಖಾಲಿಯಾಗಿದೆ.",
+  "recycleBinItem": "ಐಟಂ",
+  "recycleBinType": "ಪ್ರಕಾರ",
+  "recycleBinDeletedAt": "ಅಳಿಸಲಾದ ಸಮಯ",
+  "recycleBinActions": "ಕ್ರಿಯೆಗಳು",
+  "recycleBinRestore": "ಮರುಸ್ಥಾಪಿಸು",
+  "recycleBinDeleteForever": "ಶಾಶ್ವತವಾಗಿ ಅಳಿಸು",
+  "recycleBinCaptureFailed": "ಈ ಐಟಂ ಅನ್ನು ಮರುಬಳಕೆ ಬಿನ್ ನಲ್ಲಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಅಳಿಸುವಿಕೆ ರದ್ದುಗೊಳಿಸಲಾಯಿತು. {{message}}",
+  "recycleBinRestoredSuccessfully": "ಐಟಂ ಯಶಸ್ವಿಯಾಗಿ ಮರುಸ್ಥಾಪಿಸಲಾಯಿತು.",
+  "recycleBinRestoreFailed": "ಈ ಐಟಂ ಅನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಲಿಲ್ಲ. {{message}}",
+  "recycleBinPurgedSuccessfully": "ಐಟಂ ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಯಿತು.",
+  "recycleBinPurgeFailed": "ಈ ಐಟಂ ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಗಲಿಲ್ಲ. {{message}}",
+  "confirmRestoreRecycleItem": "{{label}} ಅನ್ನು ಮರುಸ್ಥಾಪಿಸಲೇ?",
+  "confirmPurgeRecycleItem": "{{label}} ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲೇ? ಇದನ್ನು ಹಿಂದಕ್ಕೆ ತರಲಾಗುವುದಿಲ್ಲ."
 }

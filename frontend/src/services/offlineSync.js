@@ -94,6 +94,7 @@ const SUPABASE_REPLAY_TABLES = new Set([
   'finance_records',
   'finance_payments',
   'finance_principal_adjustments',
+  'recycle_bin',
   'app_settings'
 ])
 

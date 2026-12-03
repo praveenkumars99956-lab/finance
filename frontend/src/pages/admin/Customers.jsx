@@ -266,7 +266,8 @@ function Customers() {
       match,
       idempotencyKey: `customer-delete-${customer.customer_id || customer.id}`
     }
-
+    // A database trigger snapshots the authoritative row on delete, including
+    // when this mutation is replayed from the offline outbox.
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       await queueCustomerWrite(queuedMutation, optimisticCustomers)
       return

@@ -19,6 +19,21 @@ test('accepts an allowlisted customer insert', () => {
   )
 })
 
+test('accepts a recycle-bin insert for offline delete snapshots', () => {
+  assert.equal(
+    validateMutation({
+      action: 'insert',
+      table: 'recycle_bin',
+      payload: {
+        entity_type: 'customer',
+        entity_id: 'CUS-1',
+        payload: {}
+      }
+    }),
+    null
+  )
+})
+
 test('rejects an unknown table', () => {
   assert.match(
     validateMutation({ action: 'insert', table: 'profiles', payload: {} }),

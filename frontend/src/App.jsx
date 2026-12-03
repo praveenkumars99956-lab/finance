@@ -48,6 +48,7 @@ const CollectionReport = lazy(() => import('./pages/admin/CollectionReport'))
 const AgentSettlement = lazy(() => import('./pages/admin/AgentSettlement'))
 const Settings = lazy(() => import('./pages/admin/Settings'))
 const AuditLogs = lazy(() => import('./pages/admin/AuditLogs'))
+const RecycleBin = lazy(() => import('./pages/admin/RecycleBin'))
 
 const AgentDashboard = lazy(() => import('./pages/agent/AgentDashboard'))
 const AgentLoans = lazy(() => import('./pages/agent/AgentLoans'))
@@ -385,6 +386,17 @@ function App() {
             path="/audit-logs"
             element={
               <AuditLogs />
+            }
+          />
+
+          {/* =================================
+              RECYCLE BIN
+          ================================== */}
+
+          <Route
+            path="/recycle-bin"
+            element={
+              <RecycleBin />
             }
           />
           </Route>

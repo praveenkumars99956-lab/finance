@@ -1154,5 +1154,21 @@
   "workspaceInformation": "Workspace Information",
   "workspaceId": "Workspace ID",
   "lastUpdated": "Last Updated",
-  "notAvailable": "Not available"
+  "notAvailable": "கிடைக்கவில்லை",
+  "recycleBin": "மறுசுழற்சி தொட்டி",
+  "recycleBinDescription": "நீக்கப்பட்ட நிர்வாகப் பதிவுகளை இங்கே மீட்டெடுக்கவும் அல்லது நிரந்தரமாக அகற்றவும்.",
+  "recycleBinEmpty": "மறுசுழற்சி தொட்டி காலியாக உள்ளது.",
+  "recycleBinItem": "பொருள்",
+  "recycleBinType": "வகை",
+  "recycleBinDeletedAt": "நீக்கப்பட்ட நேரம்",
+  "recycleBinActions": "செயல்கள்",
+  "recycleBinRestore": "மீட்டெடு",
+  "recycleBinDeleteForever": "நிரந்தரமாக நீக்கு",
+  "recycleBinCaptureFailed": "இந்தப் பொருளை மறுசுழற்சி தொட்டியில் சேமிக்க முடியவில்லை. நீக்கம் ரத்து செய்யப்பட்டது. {{message}}",
+  "recycleBinRestoredSuccessfully": "பொருள் வெற்றிகரமாக மீட்டெடுக்கப்பட்டது.",
+  "recycleBinRestoreFailed": "இந்தப் பொருளை மீட்டெடுக்க முடியவில்லை. {{message}}",
+  "recycleBinPurgedSuccessfully": "பொருள் நிரந்தரமாக நீக்கப்பட்டது.",
+  "recycleBinPurgeFailed": "இந்தப் பொருளை நிரந்தரமாக நீக்க முடியவில்லை. {{message}}",
+  "confirmRestoreRecycleItem": "{{label}} ஐ மீட்டெடுக்கவா?",
+  "confirmPurgeRecycleItem": "{{label}} ஐ நிரந்தரமாக நீக்கவா? இந்தச் செயலைச் செயல்தவிர்க்க முடியாது."
 }

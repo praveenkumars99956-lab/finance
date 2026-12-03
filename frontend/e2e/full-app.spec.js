@@ -10,6 +10,7 @@ const adminRoutes = [
   '/reports',
   '/reports/collections',
   '/audit-logs',
+  '/recycle-bin',
   '/settings',
   '/categories',
   '/agents',

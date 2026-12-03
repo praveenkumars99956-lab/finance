@@ -34,6 +34,7 @@ const navigationGroups = [
       { to: '/reports', key: 'reports', label: 'Reports', icon: 'insights' },
       { to: '/reports/collections', key: 'creditAgingMatrix', label: 'Credit Aging Matrix', icon: 'analytics' },
       { to: '/audit-logs', key: 'auditCompliance', label: 'Audit & Compliance', icon: 'verified_user' },
+      { to: '/recycle-bin', key: 'recycleBin', label: 'Recycle Bin', icon: 'delete_sweep' },
       { to: '/settings', key: 'vaultOperations', label: 'Vault Operations', icon: 'lock' }
     ]
   }
@@ -173,7 +174,9 @@ function AdminLayout() {
               </Link>
               <span className="admin-breadcrumb-sep" aria-hidden="true">/</span>
               <strong className="admin-breadcrumb-current">
-                {currentPageItem?.label || t('dashboard')}
+                {currentPageItem?.key && t(currentPageItem.key) !== currentPageItem.key
+                  ? t(currentPageItem.key)
+                  : currentPageItem?.label || t('dashboard')}
               </strong>
             </nav>
           )}

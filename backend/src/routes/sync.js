@@ -22,6 +22,7 @@ const TABLE_ACTIONS = {
   finance_records: ['insert'],
   finance_payments: ['insert'],
   finance_principal_adjustments: ['insert'],
+  recycle_bin: ['insert'],
   app_settings: ['update']
 }
 
