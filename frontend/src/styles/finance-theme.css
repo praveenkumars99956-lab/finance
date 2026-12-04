@@ -2207,7 +2207,7 @@ table td,
   }
 
   /* Inline minmax() widths cannot shrink on a narrow phone. */
-  .agent-portal .agent-main [style*='minmax('] {
+  .agent-portal .agent-main [style*='minmax(']:not(.calendar-date-picker):not(.calendar-date-picker *) {
     grid-template-columns: 1fr !important;
   }
 
@@ -2240,6 +2240,46 @@ table td,
     max-width: 100%;
     box-sizing: border-box;
     overflow-wrap: anywhere;
+  }
+}
+
+/* Record Collection amount/due pair: content-sized, equal-height, scoped to this form. */
+.agent-portal .agent-collection-amount-due-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: stretch;
+  align-self: start;
+  height: auto;
+  min-height: 0;
+  grid-column: span 2;
+}
+
+.agent-portal .agent-collection-amount-due-row > .agent-collection-form-card {
+  height: auto;
+  min-height: 0;
+  flex: 0 0 auto;
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
+.agent-portal .agent-collection-amount-due-row > .agent-collection-amount-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agent-portal .agent-collection-amount-due-row > .agent-collection-due-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (max-width: 700px) {
+  .agent-portal .agent-collection-amount-due-row {
+    grid-template-columns: 1fr;
+    grid-column: span 1;
   }
 }
 

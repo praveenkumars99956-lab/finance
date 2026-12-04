@@ -37,7 +37,8 @@ function CalendarDatePicker({
   onChange,
   label = 'Date',
   min = '',
-  max = ''
+  max = '',
+  variant = 'calendar'
 }) {
   const { i18n, t } = useTranslation()
   const locale = {
@@ -311,6 +312,7 @@ function CalendarDatePicker({
 
   const canSelectToday = !isDateOutsideBounds(todayValue)
   const canSelectMin = Boolean(minDate) && !isDateOutsideBounds(minDate)
+  const showCalendarGrid = variant !== 'native'
 
   const handleManualInput = (e) => {
     const next = e.target.value
@@ -329,6 +331,7 @@ function CalendarDatePicker({
 
   return (
     <div
+      className="calendar-date-picker"
       style={calendarStyle}
       role="group"
       aria-label={label}
@@ -367,7 +370,9 @@ function CalendarDatePicker({
         </div>
       </div>
 
-      <div style={toolbarStyle}>
+      {showCalendarGrid && (
+        <>
+          <div style={toolbarStyle}>
         <button
           type="button"
           style={navButtonStyle}
@@ -518,7 +523,9 @@ function CalendarDatePicker({
         >
           {t('clear')}
         </button>
-      </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }

@@ -883,15 +883,10 @@ function AgentCollection() {
         {pendingForDate > 0 ? (
 
           <form onSubmit={recordCollection} noValidate>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-              <div className="agent-collection-form-card" style={{ background: 'var(--fs-inline-card, #fff)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.9rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem' }}>
+              <div className="agent-collection-form-card" style={{ background: 'var(--fs-inline-card, #fff)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.75rem' }}>
                 <div className="agent-collection-date-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
                   <label style={{ display: 'block', fontWeight: 700, color: '#351078' }}>{t('collectionDate')} *</label>
-                  {!collectionDateUnavailable && (
-                    <span style={{ fontSize: '0.75rem', color: '#6b7280' }}>
-                      {t('tapToSelectDate', 'Tap a day to select')}
-                    </span>
-                  )}
                 </div>
                 {collectionDateUnavailable ? (
                   <p role="alert" style={{ margin: 0, color: 'var(--fs-inline-warning, #b45309)', background: 'var(--fs-inline-warning-bg, #fffbeb)', border: '1px solid var(--fs-inline-warning-border, #fde68a)', borderRadius: 10, padding: '0.75rem' }}>
@@ -905,6 +900,7 @@ function AgentCollection() {
                       max={getLocalDate()}
                       value={getValidPaymentDate(paymentDate, finance)}
                       onChange={(date) => setPaymentDate(getValidPaymentDate(date, finance))}
+                      variant="native"
                     />
                     <p style={{ margin: '0.5rem 0 0', fontSize: '0.8rem', color: '#5b6472' }}>
                       {t('collectionDateHelp', 'You can record collections only within the allowed date range.')}
@@ -913,42 +909,44 @@ function AgentCollection() {
                 )}
               </div>
 
-              <div className="agent-collection-form-card" style={{ background: 'var(--fs-inline-card, #fff)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.9rem' }}>
-                <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.4rem' }}>
-                  {isInterestOnlyLoan
-                    ? `${t('interestPaymentAmount')} *`
-                    : `${t('collectionAmount')} *`}
-                </label>
-                <input
-                  className="agent-collection-amount-input"
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  max={paymentLimitForDate}
-                  placeholder={t('enterAmount')}
-                  value={paymentAmount}
-                  onChange={(e) => setPaymentAmount(e.target.value)}
-                  required
-                  style={{ width: '100%', boxSizing: 'border-box', padding: '0.7rem 0.8rem', borderRadius: 10, border: '1px solid var(--fs-inline-border, #cbd5e1)', fontSize: '1rem' }}
-                />
-                <small style={{ display: 'block', marginTop: '0.35rem', color: '#6b7280' }}>
-                  {isInterestOnlyLoan
-                    ? `${t('maxAmount', 'Max')}: ₹${formatMoney(paymentLimitForDate)}`
-                    : `${t('pending', 'Pending')}: ₹${formatMoney(pendingForDate)}`}
-                </small>
-              </div>
+              <div className="agent-collection-amount-due-row">
+                <div className="agent-collection-form-card agent-collection-amount-card" style={{ background: 'var(--fs-inline-card, #fff)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '14px 16px' }}>
+                  <label style={{ display: 'block', fontWeight: 600, margin: 0, fontSize: '0.82rem', lineHeight: 1.2 }}>
+                    {isInterestOnlyLoan
+                      ? `${t('interestPaymentAmount')} *`
+                      : `${t('collectionAmount')} *`}
+                  </label>
+                  <input
+                    className="agent-collection-amount-input"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    max={paymentLimitForDate}
+                    placeholder={t('enterAmount')}
+                    value={paymentAmount}
+                    onChange={(e) => setPaymentAmount(e.target.value)}
+                    required
+                    style={{ width: '100%', boxSizing: 'border-box', padding: '0.5rem 0.7rem', borderRadius: 8, border: '1px solid var(--fs-inline-border, #cbd5e1)', fontSize: '0.95rem' }}
+                  />
+                  <small style={{ display: 'block', color: '#6b7280', fontSize: '0.75rem', lineHeight: 1.2 }}>
+                    {isInterestOnlyLoan
+                      ? `${t('maxAmount', 'Max')}: ₹${formatMoney(paymentLimitForDate)}`
+                      : `${t('pending', 'Pending')}: ₹${formatMoney(pendingForDate)}`}
+                  </small>
+                </div>
 
-              {isInterestOnlyLoan ? (
-                <div className="agent-collection-form-card" style={{ background: 'var(--fs-inline-soft, #ecfeff)', border: '1px solid var(--fs-inline-border, #a5f3fc)', borderRadius: 12, padding: '0.9rem' }}>
-                  <span style={{ display: 'block', color: '#155e75', fontWeight: 600 }}>{t('interestDueOnCollectionDate')}</span>
-                  <strong style={{ fontSize: '1.25rem', color: '#0f172a' }}>₹{formatMoney(paymentLimitForDate)}</strong>
-                </div>
-              ) : (
-                <div className="agent-collection-form-card agent-collection-status-card" style={{ background: 'var(--fs-inline-soft, #f0fdf4)', border: '1px solid var(--fs-inline-border, #bbf7d0)', borderRadius: 12, padding: '0.9rem' }}>
-                  <span style={{ display: 'block', color: '#166534', fontWeight: 600 }}>{t('status')}</span>
-                  <strong style={{ fontSize: '1.1rem', color: '#0f172a' }}>{t(status)}</strong>
-                </div>
-              )}
+                {isInterestOnlyLoan ? (
+                  <div className="agent-collection-form-card agent-collection-due-card" style={{ background: 'var(--fs-inline-soft, #ecfeff)', border: '1px solid var(--fs-inline-border, #a5f3fc)', borderRadius: 12, padding: '14px 16px' }}>
+                    <span style={{ color: '#155e75', fontWeight: 600, fontSize: '0.82rem', lineHeight: 1.2 }}>{t('interestDueOnCollectionDate')}</span>
+                    <strong style={{ fontSize: '1rem', color: '#0f172a', lineHeight: 1.2, whiteSpace: 'nowrap' }}>₹{formatMoney(paymentLimitForDate)}</strong>
+                  </div>
+                ) : (
+                  <div className="agent-collection-form-card agent-collection-status-card" style={{ background: 'var(--fs-inline-soft, #f0fdf4)', border: '1px solid var(--fs-inline-border, #bbf7d0)', borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '0.2rem' }}>
+                    <span style={{ color: '#166534', fontWeight: 600, fontSize: '0.9rem' }}>{t('status')}</span>
+                    <strong style={{ fontSize: '1.05rem', color: '#0f172a' }}>{t(status)}</strong>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div style={{ marginTop: '1rem', display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', background: 'var(--fs-inline-soft, #f8fafc)', border: '1px solid var(--fs-inline-border, #e5e7eb)', borderRadius: 12, padding: '0.9rem 1rem' }}>
