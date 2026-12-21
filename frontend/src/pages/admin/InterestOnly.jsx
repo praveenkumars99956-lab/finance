@@ -537,14 +537,7 @@ function InterestOnly() {
               : ''
           )
 
-          setCategoryError(
-            categoryResult
-              ? ''
-              : t(
-                  'noActiveCollectionCategories',
-                  'No active collection categories are available. Add a category before creating this loan.'
-                )
-          )
+          setCategoryError('')
         }
       } catch (error) {
         console.error(
@@ -914,15 +907,8 @@ function InterestOnly() {
     // CATEGORY CHECK
     // =====================================
 
-    if (
-      categoryLoading ||
-      !collectionCategoryId
-    ) {
-      notify(
-        categoryError ||
-          t('interestOnlyCategoryLoading')
-      )
-
+    if (categoryLoading) {
+      notify(t('interestOnlyCategoryLoading'))
       return
     }
 
@@ -1131,7 +1117,7 @@ function InterestOnly() {
 
         // CATEGORY
         collection_category_id:
-          Number(collectionCategoryId),
+          collectionCategoryId ? Number(collectionCategoryId) : null,
 
         // CUSTOMER NAME
         name:
@@ -1675,26 +1661,7 @@ function InterestOnly() {
           </p>
         )}
 
-        {!categoryLoading && !interestOnlyCategory && (
-          <button
-            type="button"
-            className="daily-category-action"
-            onClick={() =>
-              navigate('/categories', {
-                state: {
-                  returnTo: '/interest-only',
-                  returnState: location.state,
-                  returnLabelKey: 'backToFinanceSetup'
-                }
-              })
-            }
-          >
-            {t(
-              'manageCollectionCategories',
-              'Manage Collection Categories'
-            )}
-          </button>
-        )}
+
 
         {/* ===================================
             FINANCE DETAILS
@@ -2105,12 +2072,6 @@ function InterestOnly() {
                     {t('startDate', 'Start Date')}
                   </th>
 
-                  <th>
-                    {t(
-                      'collectionCategory',
-                      'Collection Category'
-                    )}
-                  </th>
 
                   <th>
                     {t('paid', 'Paid')}
@@ -2190,11 +2151,6 @@ function InterestOnly() {
                           '-'}
                       </td>
 
-                      <td>
-                        {categoryName(
-                          loan.collection_category_id
-                        )}
-                      </td>
 
                       <td>
                         ₹{formatMoney(loan.paid)}

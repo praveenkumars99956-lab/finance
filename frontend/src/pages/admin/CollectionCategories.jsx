@@ -37,8 +37,7 @@ function CollectionCategories() {
   const categoryTypeOptions = [
     { value: 'daily', label: t('dailyCategoryType') },
     { value: 'weekly', label: t('weekly') },
-    { value: 'monthly', label: t('monthly') },
-    { value: 'interest', label: t('interest') }
+    { value: 'monthly', label: t('monthly') }
   ]
 
   const getCategoryTypeLabel = (value) =>
@@ -354,8 +353,11 @@ function CollectionCategories() {
   // SEARCH
   // =========================================
 
+  const visibleCategories =
+    categories.filter((category) => (category.category_type || 'daily') !== 'interest')
+
   const filteredCategories =
-    categories.filter((category) => {
+    visibleCategories.filter((category) => {
       const text =
         `${category.category_name || ''} ${category.description || ''} ${category.status || ''} ${getCategoryTypeLabel(category.category_type)}`
           .toLowerCase()
@@ -366,7 +368,7 @@ function CollectionCategories() {
     })
 
   const activeCount =
-    categories.filter(
+    visibleCategories.filter(
       (category) =>
         category.status === 'active'
     ).length

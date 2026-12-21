@@ -6,6 +6,7 @@ import { supabase } from '../services/supabase'
 import { clearAuth, selectAuth } from '../store/slices/authSlice'
 import { notify } from '../utils/notify'
 import useScrollReveal from '../hooks/useScrollReveal'
+import { isAutoFinanceEnabled } from '../services/autoFinance'
 
 const navItems = [
   { to: '/agent', labelKey: 'dashboard', fallback: 'Dashboard', icon: 'space_dashboard', end: true },
@@ -14,6 +15,7 @@ const navItems = [
   { to: '/agent/customers', labelKey: 'customers', fallback: 'Customers', icon: 'group' },
   { to: '/agent/history', labelKey: 'history', fallback: 'History', icon: 'history' },
   { to: '/agent/settlement', labelKey: 'agentSettlement', fallback: 'Settlement', icon: 'account_balance_wallet' },
+  { to: '/agent/auto-finance', labelKey: 'autoFinance', fallback: 'Auto Finance', icon: 'directions_car' },
   { to: '/agent/profile', labelKey: 'profile', fallback: 'Profile', icon: 'person' }
 ]
 
@@ -32,6 +34,7 @@ export default function AgentLayout() {
   const [status, setStatus] = useState('checking') // checking | online | offline | error
   const [lastValidatedAt, setLastValidatedAt] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [autoFinanceEnabled, setAutoFinanceEnabled] = useState(false)
   const portalRef = useRef(null)
   const headerRef = useRef(null)
   const contentRef = useRef(null)
@@ -103,6 +106,29 @@ export default function AgentLayout() {
     if (status === 'error') return t('sessionIssue', 'Session issue')
     return t('checking', 'Checking...')
   }, [status, t])
+
+  // Auto Finance stays hidden in the agent portal until an admin enables the
+  // workspace flag. The page itself repeats the guard for direct links.
+  useEffect(() => {
+    let active = true
+
+    isAutoFinanceEnabled()
+      .then(({ enabled }) => {
+        if (active) setAutoFinanceEnabled(Boolean(enabled))
+      })
+      .catch(() => {
+        if (active) setAutoFinanceEnabled(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const visibleNavItems = useMemo(
+    () => (autoFinanceEnabled ? navItems : navItems.filter((item) => item.to !== '/agent/auto-finance')),
+    [autoFinanceEnabled]
+  )
 
   // Close the phone drawer whenever the route changes, like the admin shell.
   useEffect(() => {
@@ -239,7 +265,7 @@ export default function AgentLayout() {
           agents can jump straight to a section without opening the drawer. */}
       <nav className="agent-mobile-tabs" aria-label={t('agentNavigation', 'Agent navigation')}>
         {[
-          ...navItems,
+          ...visibleNavItems,
           { to: '/agent/loans/daily', labelKey: 'collections', fallback: 'Collections', icon: 'payments' }
         ].map((item) => {
           const active = isActivePath(location.pathname, item.to, item.end)
@@ -280,7 +306,7 @@ export default function AgentLayout() {
           aria-label={t('agentNavigation', 'Agent navigation')}
         >
           <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const active = isActivePath(location.pathname, item.to, item.end)
               return (
                 <Link

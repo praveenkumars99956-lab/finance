@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../services/supabase'
@@ -15,6 +15,58 @@ function Login() {
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [detectedRole, setDetectedRole] = useState('')
+  const autoRoutingRef = useRef(false)
+
+  useEffect(() => {
+    let active = true
+
+    const routeExistingSession = async () => {
+      if (autoRoutingRef.current) return
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!active || !user) return
+
+      const { access, profile } = await resolveAccessForUser(user)
+      if (!active) return
+
+      if (access?.role === 'admin') {
+        autoRoutingRef.current = true
+        bootstrapAppSession().catch(() => {})
+        navigate('/admin', { replace: true })
+        return
+      }
+
+      if (access?.role === 'agent') {
+        autoRoutingRef.current = true
+        bootstrapAppSession().catch(() => {})
+        navigate('/agent', { replace: true })
+        return
+      }
+
+      // Authenticated via Google but not provisioned as admin yet.
+      const provider = String(user.app_metadata?.provider || '')
+      const hasAdminProfile = String(profile?.role || '').trim().toLowerCase() === 'admin'
+      if (provider === 'google' || hasAdminProfile) {
+        autoRoutingRef.current = true
+        navigate('/admin/create', { replace: true })
+      }
+    }
+
+    routeExistingSession().catch(() => {})
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return
+      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
+        routeExistingSession().catch(() => {})
+      }
+    })
+
+    return () => {
+      active = false
+      subscription?.unsubscribe()
+    }
+  }, [navigate])
+
+
 
   const handleLogin = async (event) => {
     event.preventDefault()
@@ -311,19 +363,9 @@ function Login() {
             </div>
           ))}
         </div>
-        <div className="login-meta">
-          <button
-            type="button"
-            className="admin-create-link"
-            disabled={loading}
-            onClick={() => navigate('/admin/create')}
-          >
-            {t('adminCreate')}
-          </button>
-          <p className="login-context">
-            {t('signInToDashboard', { role: t(selectedRole) })}
-          </p>
-        </div>
+        <p className="login-context">
+          {t('signInToDashboard', { role: t(selectedRole) })}
+        </p>
 
         <form
           onSubmit={handleLogin}
@@ -419,6 +461,15 @@ function Login() {
           </button>
 
         </form>
+
+        <button
+          type="button"
+          className="admin-create-button"
+          disabled={loading}
+          onClick={() => navigate('/admin/create')}
+        >
+          {t('adminCreate')}
+        </button>
 
       </div>
 

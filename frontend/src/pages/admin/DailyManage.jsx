@@ -143,6 +143,14 @@ function DailyManage() {
       return
     }
 
+    const alreadyPaidOnDate = payments.some(
+      (payment) => String(payment.payment_date || '').slice(0, 10) === String(paymentDate).slice(0, 10)
+    )
+    if (alreadyPaidOnDate) {
+      notify(t('paymentAlreadyRecordedForDate', 'A payment is already recorded for this date. Please select a different date.'))
+      return
+    }
+
     const {
       data: { user }
     } = await supabase.auth.getUser()

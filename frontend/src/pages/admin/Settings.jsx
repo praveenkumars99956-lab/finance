@@ -25,12 +25,14 @@ function Settings() {
   const [workspaceId, setWorkspaceId] = useState(null)
   const [businessName, setBusinessName] = useState('FINANCE')
   const [managementDashboardTitle, setManagementDashboardTitle] = useState('')
+  const [loanPortfolioTitle, setLoanPortfolioTitle] = useState('')
   const [currencySymbol, setCurrencySymbol] = useState('₹')
   const [defaultInterestRate, setDefaultInterestRate] = useState('0')
   const [overdueGraceDays, setOverdueGraceDays] = useState('0')
   const [allowPhotoGeotagging, setAllowPhotoGeotagging] = useState(true)
   const [requireGps, setRequireGps] = useState(true)
   const [requireCollectionProof, setRequireCollectionProof] = useState(true)
+  const [autoFinanceEnabled, setAutoFinanceEnabled] = useState(false)
   const [updatedAt, setUpdatedAt] = useState(null)
 
   const [loading, setLoading] = useState(true)
@@ -71,16 +73,30 @@ function Settings() {
     setWorkspaceId(currentWorkspaceId)
     setUpdatedAt(data?.updated_at || null)
 
+    const localScopedDashboardTitle = currentWorkspaceId ? localStorage.getItem('finance.managementDashboardTitle.' + currentWorkspaceId) : ''
+    const localDashboardTitle = localScopedDashboardTitle || localStorage.getItem('finance.managementDashboardTitle') || ''
+    const localScopedLoanPortfolioTitle = currentWorkspaceId ? localStorage.getItem('finance.loanPortfolioTitle.' + currentWorkspaceId) : ''
+    const localLoanPortfolioTitle = localScopedLoanPortfolioTitle || localStorage.getItem('finance.loanPortfolioTitle') || ''
+
     if (data) {
       setSettingsId(data.id)
       setBusinessName(data.business_name || 'FINANCE')
-      setManagementDashboardTitle(data.management_dashboard_title || '')
+      const hasDashboardTitleColumn = Object.prototype.hasOwnProperty.call(data, 'management_dashboard_title')
+      setManagementDashboardTitle(hasDashboardTitleColumn ? (data.management_dashboard_title || '') : localDashboardTitle)
+      const hasLoanPortfolioTitleColumn = Object.prototype.hasOwnProperty.call(data, 'loan_portfolio_title')
+      setLoanPortfolioTitle(hasLoanPortfolioTitleColumn ? (data.loan_portfolio_title || '') : localLoanPortfolioTitle)
       setCurrencySymbol(data.currency_symbol || '₹')
       setDefaultInterestRate(String(data.default_interest_rate ?? 0))
       setOverdueGraceDays(String(data.overdue_grace_days ?? 0))
       setAllowPhotoGeotagging(data.allow_photo_geotagging !== false)
       setRequireGps(Boolean(data.require_gps))
       setRequireCollectionProof(Boolean(data.require_collection_proof))
+      const hasAutoFinanceColumn = Object.prototype.hasOwnProperty.call(data, 'auto_finance_enabled')
+      setAutoFinanceEnabled(hasAutoFinanceColumn ? Boolean(data.auto_finance_enabled) : false)
+    } else {
+      setManagementDashboardTitle(localDashboardTitle)
+      setLoanPortfolioTitle(localLoanPortfolioTitle)
+      setAutoFinanceEnabled(false)
     }
 
     setLoading(false)
@@ -131,12 +147,16 @@ function Settings() {
 
     const optionalColumns = {
       allow_photo_geotagging: allowPhotoGeotagging,
-      management_dashboard_title: managementDashboardTitle.trim() || null
+      management_dashboard_title: managementDashboardTitle.trim() || null,
+      loan_portfolio_title: loanPortfolioTitle.trim() || null,
+      auto_finance_enabled: autoFinanceEnabled
     }
 
     let payload = { ...values, ...optionalColumns }
     let geotaggingRequiresMigration = false
     let dashboardTitleRequiresMigration = false
+    let loanPortfolioTitleRequiresMigration = false
+    let autoFinanceRequiresMigration = false
     let error = null
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -176,6 +196,18 @@ function Settings() {
         removed = true
       }
 
+      if (message.includes('loan_portfolio_title') && 'loan_portfolio_title' in payload) {
+        loanPortfolioTitleRequiresMigration = true
+        delete payload.loan_portfolio_title
+        removed = true
+      }
+
+      if (message.includes('auto_finance_enabled') && 'auto_finance_enabled' in payload) {
+        autoFinanceRequiresMigration = true
+        delete payload.auto_finance_enabled
+        removed = true
+      }
+
       if (!removed) break
     }
 
@@ -187,6 +219,7 @@ function Settings() {
     }
 
     const savedTitle = managementDashboardTitle.trim()
+    const savedLoanPortfolioTitle = loanPortfolioTitle.trim()
     try {
       if (workspaceId) localStorage.setItem('finance.lastWorkspaceId', workspaceId)
       const scopedKey = workspaceId ? 'finance.managementDashboardTitle.' + workspaceId : null
@@ -197,11 +230,27 @@ function Settings() {
         localStorage.removeItem('finance.managementDashboardTitle')
         if (scopedKey) localStorage.removeItem(scopedKey)
       }
-    } catch {}
+      const scopedPortfolioKey = workspaceId ? 'finance.loanPortfolioTitle.' + workspaceId : null
+      if (savedLoanPortfolioTitle) {
+        localStorage.setItem('finance.loanPortfolioTitle', savedLoanPortfolioTitle)
+        if (scopedPortfolioKey) localStorage.setItem(scopedPortfolioKey, savedLoanPortfolioTitle)
+      } else {
+        localStorage.removeItem('finance.loanPortfolioTitle')
+        if (scopedPortfolioKey) localStorage.removeItem(scopedPortfolioKey)
+      }
+    } catch {
+      // Ignore localStorage persistence errors.
+    }
 
+    const missingColumns = [
+      geotaggingRequiresMigration ? 'allow_photo_geotagging' : null,
+      dashboardTitleRequiresMigration ? 'management_dashboard_title' : null,
+      loanPortfolioTitleRequiresMigration ? 'loan_portfolio_title' : null,
+      autoFinanceRequiresMigration ? 'auto_finance_enabled' : null
+    ].filter(Boolean)
     notify(
-      geotaggingRequiresMigration || dashboardTitleRequiresMigration
-        ? t('settingsSavedWithMigrationWarning', 'Some settings were saved, but a database migration is required for all new fields.')
+      missingColumns.length > 0
+        ? t('settingsSavedWithMigrationWarning', 'Saved locally. Database migration needed for: {{columns}}. Run the SQL migration, then save again.', { columns: missingColumns.join(', ') })
         : t('settingsSavedSuccessfully')
     )
     await loadSettings()
@@ -225,6 +274,7 @@ function Settings() {
     setAllowPhotoGeotagging(true)
     setRequireGps(true)
     setRequireCollectionProof(true)
+    setAutoFinanceEnabled(false)
     notify(t('settingsResetNotice'))
   }
 
@@ -320,6 +370,21 @@ function Settings() {
                 placeholder={t('managementDashboard', 'Management & Liquidity Matrix')}
               />
             </div>
+            <div className="modern-field">
+              <label htmlFor="loanPortfolioTitle">
+                {t('loanPortfolioTitle', 'Loan Portfolio Title')}
+              </label>
+              <span className="text-sm text-secondary">
+                {t('loanPortfolioTitleHint', 'Shown as the main title on the Loan Portfolio page. Leave empty to use the default.')}
+              </span>
+              <input
+                id="loanPortfolioTitle"
+                type="text"
+                value={loanPortfolioTitle}
+                onChange={(e) => setLoanPortfolioTitle(e.target.value)}
+                placeholder={t('loanPortfolio', 'Loan Portfolio')}
+              />
+            </div>
           </div>
 
           <div className="modern-form-row">
@@ -412,6 +477,27 @@ function Settings() {
           </div>
         </div>
 
+        <div className="settings-group">
+          <div className="settings-group-title">
+            <ShieldCheck size={18} className="text-primary" />
+            <span>{t('modules', 'Modules')}</span>
+          </div>
+          <div className="settings-toggle-row">
+            <div className="settings-toggle-label">
+              <span className="settings-toggle-title">{t('autoFinanceModule', 'Auto Finance module')}</span>
+              <span className="settings-toggle-desc">{t('autoFinanceModuleDescription', 'Enable the vehicle Auto Finance workspace (asset/KYC/repayment/penalty/recovery workflows).')}</span>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autoFinanceEnabled}
+                onChange={(e) => setAutoFinanceEnabled(e.target.checked)}
+                className="w-5 h-5 accent-blue-600 rounded"
+              />
+            </label>
+          </div>
+        </div>
+
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <button
             type="button"
@@ -478,6 +564,10 @@ function Settings() {
           <div className="modern-info-item">
             <span className="modern-info-label">{t('proofRequiredForCreation')}</span>
             <span className="modern-info-val">{requireCollectionProof ? t('yes') : t('no')}</span>
+          </div>
+          <div className="modern-info-item">
+            <span className="modern-info-label">{t('autoFinanceModule', 'Auto Finance module')}</span>
+            <span className="modern-info-val">{autoFinanceEnabled ? t('enabled', 'Enabled') : t('disabled', 'Disabled')}</span>
           </div>
         </div>
       </div>

@@ -34,6 +34,6 @@ export default defineConfig({
     }
   },
   server: {
-    open: true
+    open: process.platform === 'win32' ? 'chrome' : true
   }
 })

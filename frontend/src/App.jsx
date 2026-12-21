@@ -49,6 +49,7 @@ const AgentSettlement = lazy(() => import('./pages/admin/AgentSettlement'))
 const Settings = lazy(() => import('./pages/admin/Settings'))
 const AuditLogs = lazy(() => import('./pages/admin/AuditLogs'))
 const RecycleBin = lazy(() => import('./pages/admin/RecycleBin'))
+const AutoFinance = lazy(() => import('./pages/admin/AutoFinance'))
 
 const AgentDashboard = lazy(() => import('./pages/agent/AgentDashboard'))
 const AgentLoans = lazy(() => import('./pages/agent/AgentLoans'))
@@ -59,6 +60,7 @@ const AgentPending = lazy(() => import('./pages/agent/AgentPending'))
 const AgentHistory = lazy(() => import('./pages/agent/AgentHistory'))
 const AgentSettlementSummary = lazy(() => import('./pages/agent/AgentSettlementSummary'))
 const AgentProfile = lazy(() => import('./pages/agent/AgentProfile.jsx'))
+const AgentAutoFinance = lazy(() => import('./pages/agent/AgentAutoFinance'))
 
 // =========================================
 // APP
@@ -368,6 +370,17 @@ function App() {
           />
 
           {/* =================================
+              AUTO FINANCE
+          ================================== */}
+
+          <Route
+            path="/auto-finance"
+            element={
+              <AutoFinance />
+            }
+          />
+
+          {/* =================================
               SETTINGS
           ================================== */}
 
@@ -413,6 +426,7 @@ function App() {
             <Route path="/agent/history" element={<AgentHistory />} />
             <Route path="/agent/settlement" element={<AgentSettlementSummary />} />
             <Route path="/agent/profile" element={<AgentProfile />} />
+            <Route path="/agent/auto-finance" element={<AgentAutoFinance />} />
             <Route path="/agent/collection/:financeId" element={<AgentCollection />} />
           </Route>
 

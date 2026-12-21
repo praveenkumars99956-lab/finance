@@ -50,6 +50,7 @@ export default {
       const fullName = String(body.full_name || "").trim();
       const workspaceName = String(body.workspace_name || "").trim();
       const email = String(body.email || "").trim().toLowerCase();
+      const mobile = String(body.mobile || "").replace(/[\s-]/g, "").trim();
       const password = String(body.password || "");
       const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -66,6 +67,13 @@ export default {
       if (!emailPattern.test(email)) {
         return respond(
           { success: false, message: "Enter a valid email address." },
+          400,
+        );
+      }
+
+      if (!/^\+?[0-9]{10,15}$/.test(mobile)) {
+        return respond(
+          { success: false, message: "Enter a valid mobile number." },
           400,
         );
       }
@@ -96,6 +104,7 @@ export default {
               full_name: fullName,
               role: "admin",
               contact_email: email,
+              mobile,
               workspace_id: workspaceId,
             },
           });
@@ -134,17 +143,23 @@ export default {
           );
         }
 
-        const { error: profileError } = await ctx.supabaseAdmin
+        const profilePayload: Record<string, unknown> = {
+          id: authUserId,
+          full_name: fullName,
+          role: "admin",
+          workspace_id: workspaceId,
+        };
+        let { error: profileError } = await ctx.supabaseAdmin
           .from("profiles")
           .upsert(
-            {
-              id: authUserId,
-              full_name: fullName,
-              role: "admin",
-              workspace_id: workspaceId,
-            },
+            { ...profilePayload, mobile, contact_email: email },
             { onConflict: "id" },
           );
+        if (profileError && /mobile|contact_email/i.test(profileError.message || "")) {
+          ({ error: profileError } = await ctx.supabaseAdmin
+            .from("profiles")
+            .upsert(profilePayload, { onConflict: "id" }));
+        }
 
         if (profileError) {
           throw new Error(

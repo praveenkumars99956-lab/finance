@@ -1643,38 +1643,11 @@ table {
   color: #2d3b53;
 }
 
-.login-card .admin-create-link {
-  width: auto;
-  margin: 0;
-  padding: 2px 4px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #351078;
-  font-size: 11px;
-  font-weight: 650;
-  text-align: left;
-}
-
-.login-meta {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 16px;
-}
-
 .login-card .login-context {
-  margin: 0;
+  margin: 0 0 16px;
   color: #78849a;
   font-size: 11px;
-  text-align: right;
-}
-
-.login-card .admin-create-link:hover {
-  background: transparent;
-  color: #260b57;
-  text-decoration: underline;
+  text-align: center;
 }
 
 .login-context {
@@ -1682,6 +1655,25 @@ table {
   color: #78849a;
   font-size: 11px;
   text-align: center;
+}
+
+.login-card .admin-create-button {
+  min-height: 42px;
+  width: 100%;
+  margin-top: 10px;
+  border: 1px solid #d8cfee;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: #351078;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.login-card .admin-create-button:hover:not(:disabled) {
+  background: #f3effb;
+  border-color: #351078;
+  color: #260b57;
 }
 
 .login-form .form-group {

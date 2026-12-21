@@ -12,6 +12,7 @@ const navigationGroups = [
     items: [
       { to: '/admin', key: 'dashboard', label: 'Dashboard', icon: 'space_dashboard' },
       { to: '/loans', key: 'loanPortfolio', label: 'Loan Portfolio', icon: 'account_balance' },
+      { to: '/auto-finance', key: 'autoFinance', label: 'Auto Finance', icon: 'directions_car' },
       { to: '/customers', key: 'customers', label: 'Customers', icon: 'group' },
       { to: '/pending', key: 'debtRecovery', label: 'Debt Recovery', icon: 'price_check' }
     ]

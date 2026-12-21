@@ -11,6 +11,7 @@ function AdminCreate() {
   const [fullName, setFullName] = useState('')
   const [workspaceName, setWorkspaceName] = useState('')
   const [email, setEmail] = useState('')
+  const [mobile, setMobile] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -19,11 +20,7 @@ function AdminCreate() {
 
   const handleCreate = async (event) => {
     event.preventDefault()
-
-    if (loading) {
-      return
-    }
-
+    if (loading) return
     setLoading(true)
     setErrorMessage('')
 
@@ -35,6 +32,7 @@ function AdminCreate() {
             full_name: fullName.trim(),
             workspace_name: workspaceName.trim(),
             email: email.trim().toLowerCase(),
+            mobile: mobile.trim(),
             password
           }
         }
@@ -42,27 +40,20 @@ function AdminCreate() {
 
       if (error) {
         console.error('ADMIN WORKSPACE FUNCTION ERROR:', error)
-
         if (error.name === 'FunctionsFetchError') {
           setErrorMessage(t('adminWorkspaceFunctionUnavailable'))
           return
         }
-
         const response = error.context
         if (response instanceof Response) {
-          let responseBody
           try {
-            responseBody = await response.clone().json()
-          } catch {
-            responseBody = null
-          }
-
-          if (typeof responseBody?.message === 'string') {
-            setErrorMessage(responseBody.message)
-            return
-          }
+            const responseBody = await response.clone().json()
+            if (typeof responseBody?.message === 'string') {
+              setErrorMessage(responseBody.message)
+              return
+            }
+          } catch { /* ignore */ }
         }
-
         throw error
       }
 
@@ -70,19 +61,12 @@ function AdminCreate() {
         throw new Error(data?.message || t('adminWorkspaceCreateFailed'))
       }
 
-      // Older deployed functions may omit login_email while still returning
-      // the new workspace id. The alias is deterministic, so recover it here
-      // instead of failing after the workspace was already created.
-      const workspaceId =
-        data.workspace_id || data.workspace?.id || ''
+      const workspaceId = data.workspace_id || data.workspace?.id || ''
       const resolvedLoginEmail =
         data.login_email ||
         data.loginEmail ||
         (workspaceId
-          ? createTenantAuthEmail(
-              email.trim().toLowerCase(),
-              workspaceId
-            )
+          ? createTenantAuthEmail(email.trim().toLowerCase(), workspaceId)
           : '')
 
       setLoginEmail(resolvedLoginEmail)
@@ -90,11 +74,7 @@ function AdminCreate() {
       setPassword('')
     } catch (error) {
       console.error('ADMIN WORKSPACE CREATE ERROR:', error)
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : t('adminWorkspaceCreateFailed')
-      )
+      setErrorMessage(error instanceof Error ? error.message : t('adminWorkspaceCreateFailed'))
     } finally {
       setLoading(false)
     }
@@ -123,20 +103,14 @@ function AdminCreate() {
               <p>{t('adminWorkspaceCreated')}</p>
               {loginEmail ? (
                 <>
-                  <strong>
-                    {t('tenantLoginEmail', { email: loginEmail })}
-                  </strong>
+                  <strong>{t('tenantLoginEmail', { email: loginEmail })}</strong>
                   <p>{t('tenantLoginEmailHelp')}</p>
                 </>
               ) : (
                 <p>{t('tenantLoginAliasPending')}</p>
               )}
             </div>
-            <button
-              type="button"
-              className="login-button"
-              onClick={() => navigate('/')}
-            >
+            <button type="button" className="login-button" onClick={() => navigate('/')}>
               {t('backToLogin')}
             </button>
           </>
@@ -145,97 +119,41 @@ function AdminCreate() {
             <form onSubmit={handleCreate} className="login-form">
               <div className="form-group">
                 <label htmlFor="admin-full-name">{t('fullName')}</label>
-                <input
-                  id="admin-full-name"
-                  type="text"
-                  value={fullName}
-                  onChange={(event) => setFullName(event.target.value)}
-                  autoComplete="name"
-                  required
-                />
+                <input id="admin-full-name" type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
               </div>
 
               <div className="form-group">
-                <label htmlFor="admin-workspace-name">
-                  {t('workspaceName')}
-                </label>
-                <input
-                  id="admin-workspace-name"
-                  type="text"
-                  value={workspaceName}
-                  onChange={(event) => setWorkspaceName(event.target.value)}
-                  required
-                />
+                <label htmlFor="admin-workspace-name">{t('workspaceName')}</label>
+                <input id="admin-workspace-name" type="text" value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} required />
               </div>
 
               <div className="form-group">
                 <label htmlFor="admin-email">{t('email')}</label>
-                <input
-                  id="admin-email"
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  autoComplete="email"
-                  required
-                />
+                <input id="admin-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="admin-mobile">{t('mobileNumber', 'Mobile number')}</label>
+                <input id="admin-mobile" type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} autoComplete="tel" inputMode="tel" placeholder={t('enterMobileNumber', 'Enter mobile number')} required />
               </div>
 
               <div className="form-group">
                 <label htmlFor="admin-password">{t('password')}</label>
-                <input
-                  id="admin-password"
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  autoComplete="new-password"
-                  minLength={8}
-                  required
-                />
+                <input id="admin-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={8} required />
               </div>
 
               {errorMessage && (
-                <div
-                  role="alert"
-                  style={{
-                    marginTop: 12,
-                    marginBottom: 12,
-                    padding: '10px 12px',
-                    borderRadius: 8,
-                    background: 'var(--fs-inline-danger-bg, #fff2f2)',
-                    color: 'var(--fs-inline-danger, #b42318)'
-                  }}
-                >
+                <div role="alert" style={{ marginTop: 12, marginBottom: 12, padding: '10px 12px', borderRadius: 8, background: 'var(--fs-inline-danger-bg, #fff2f2)', color: 'var(--fs-inline-danger, #b42318)' }}>
                   {errorMessage}
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="login-button"
-              >
+              <button type="submit" disabled={loading} className="login-button">
                 {loading ? t('creatingAdminWorkspace') : t('createAdminWorkspace')}
               </button>
             </form>
 
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => navigate('/')}
-              style={{
-                display: 'block',
-                width: 'auto',
-                margin: '16px auto 0',
-                padding: '4px 8px',
-                border: 0,
-                background: 'transparent',
-                color: '#52657a',
-                fontSize: 13,
-                fontWeight: 500,
-                cursor: loading ? 'wait' : 'pointer',
-                textDecoration: 'underline'
-              }}
-            >
+            <button type="button" disabled={loading} onClick={() => navigate('/')} style={{ display: 'block', width: 'auto', margin: '16px auto 0', padding: '4px 8px', border: 0, background: 'transparent', color: '#52657a', fontSize: 13, fontWeight: 500, cursor: loading ? 'wait' : 'pointer', textDecoration: 'underline' }}>
               {t('backToLogin')}
             </button>
           </>
