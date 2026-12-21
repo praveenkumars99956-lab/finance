@@ -68,9 +68,10 @@ function AgentRecoveryCaseDetail({ caseRow, agentId, onChanged }) {
   const [penaltyNote, setPenaltyNote] = useState('')
 
   useEffect(() => {
+    const nextTransitions = AUTO_RECOVERY_TRANSITIONS[caseRow?.status] || []
     setCeaseStatus(caseRow?.cease_status || 'not_ceased')
     setCeaseReference(caseRow?.cease_reference || '')
-    setRecoveryStatus(caseRow?.status || 'open')
+    setRecoveryStatus(nextTransitions[0] || caseRow?.status || 'open')
     setRecoveryNote('')
     setDocumentFile(null)
     setPenaltyId('')
