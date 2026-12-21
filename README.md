@@ -127,6 +127,16 @@ After migrations:
 3. Assign the recovery case to an agent.
 4. Log in as that agent and verify `/agent/auto-finance`.
 
+## Demo / Vercel Frontend Deployment
+
+A Vercel SPA rewrite config is included at `frontend/vercel.json`. To deploy the demo:
+
+1. Import `https://github.com/praveenkumars99956-lab/finance` in Vercel.
+2. Set the project root to `frontend`.
+3. Add the environment variables from `frontend/.env.example` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, optional `VITE_API_URL`/RBAC vars).
+4. Build command: `npm run build`; Output directory: `dist`.
+5. Add the final Vercel URL to your resume once deployed.
+
 ## Deployment (Sample)
 
 See `deploy/README.md` for the Docker Compose + HAProxy deployment quick start.
