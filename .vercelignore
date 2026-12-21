@@ -1,0 +1,10 @@
+.vercel
+.env.local
+.env
+frontend/.env
+frontend/.env.e2e
+deploy/.env
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
