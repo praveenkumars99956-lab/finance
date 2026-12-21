@@ -7,3 +7,5 @@
 !**/.env.example
 !**/.env.*.example
 supabase/.temp/
+.vercel
+.env.local
