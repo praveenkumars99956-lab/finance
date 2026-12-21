@@ -11,6 +11,11 @@
       "framework": "vite",
       "buildCommand": "npm run build:vercel",
       "outputDirectory": "dist",
+      "functions": {
+        "api/**/*.js": {
+          "maxDuration": 30
+        }
+      },
       "bindings": [
         {
           "type": "service",
