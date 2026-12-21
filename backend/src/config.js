@@ -15,6 +15,18 @@ function parseOrigins(value) {
     .filter(Boolean)
 }
 
+function parseVercelOrigins() {
+  return [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ]
+    .filter(Boolean)
+    .map((value) => String(value).replace(/^https?:\/\//, '').replace(/\/$/, ''))
+    .filter(Boolean)
+    .map((host) => `https://${host}`)
+}
+
 const nodeEnv = process.env.NODE_ENV || 'development'
 const isProduction = nodeEnv === 'production'
 
@@ -23,9 +35,12 @@ export const config = {
   isProduction,
   port: Number(process.env.PORT || 4000),
   trustProxy: process.env.TRUST_PROXY || '1',
-  corsOrigins: parseOrigins(
-    process.env.CORS_ORIGINS || 'http://localhost:5173,http://localhost:8080'
-  ),
+  corsOrigins: [
+    ...parseOrigins(
+      process.env.CORS_ORIGINS || 'http://localhost:5173,http://localhost:8080'
+    ),
+    ...parseVercelOrigins()
+  ],
   supabase: {
     url: required('SUPABASE_URL', process.env.VITE_SUPABASE_URL),
     anonKey: required('SUPABASE_ANON_KEY', process.env.VITE_SUPABASE_ANON_KEY),

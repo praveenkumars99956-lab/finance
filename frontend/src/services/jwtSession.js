@@ -1,19 +1,13 @@
 import { supabase } from './supabase'
+import { apiBase, isApiConfigured } from './apiBase'
+
+export { isApiConfigured }
 
 const STORAGE_KEY = 'finance-app-jwt'
 const REFRESH_SKEW_MS = 30 * 1000
 
 let exchangeInFlight = null
 let bridgeStarted = false
-
-function apiBase() {
-  const value = import.meta.env.VITE_API_URL || ''
-  return value.replace(/\/$/, '')
-}
-
-export function isApiConfigured() {
-  return Boolean(apiBase())
-}
 
 function readStoredTokens() {
   try {

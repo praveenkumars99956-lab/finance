@@ -86,7 +86,7 @@ export function createApp() {
   )
 
   app.use(healthRoutes)
-  app.use('/api/health', healthRoutes)
+  app.use('/api', healthRoutes)
   app.use('/api/auth', authRoutes)
   app.use('/api/sync', syncRoutes)
 

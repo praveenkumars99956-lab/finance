@@ -1,8 +1,5 @@
-import {
-  getSupabaseAccessToken,
-  getValidAppToken,
-  isApiConfigured
-} from './jwtSession'
+import { getSupabaseAccessToken, getValidAppToken } from './jwtSession'
+import { apiBase, isApiConfigured } from './apiBase'
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = 'api_error', details = null } = {}) {
@@ -12,10 +9,6 @@ export class ApiError extends Error {
     this.code = code
     this.details = details
   }
-}
-
-function apiBase() {
-  return (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 }
 
 /**

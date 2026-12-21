@@ -127,15 +127,28 @@ After migrations:
 3. Assign the recovery case to an agent.
 4. Log in as that agent and verify `/agent/auto-finance`.
 
-## Demo / Vercel Frontend Deployment
+## Vercel Services Deployment
 
-A Vercel SPA rewrite config is included at `frontend/vercel.json`. To deploy the demo:
+The repository root `vercel.json` defines one Vercel project with two services:
 
-1. Import `https://github.com/praveenkumars99956-lab/finance` in Vercel.
-2. Set the project root to `frontend`.
-3. Add the environment variables from `frontend/.env.example` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, optional `VITE_API_URL`/RBAC vars).
-4. Build command: `npm run build`; Output directory: `dist`.
-5. Add the final Vercel URL to your resume once deployed.
+- `backend` — Express API under `backend/`. It stays **internal**; the browser does not call it directly.
+- `frontend` — Vite SPA under `frontend/`. It is the only public service and also contains the `/api/*` proxy function.
+
+Public routing:
+
+- `/api/*` → `frontend/api/[...path].js`
+- everything else → the Vite SPA
+
+The frontend proxy calls the backend through the injected `BACKEND_URL` service binding. Do not set `BACKEND_URL` yourself; Vercel injects it at runtime.
+
+To deploy:
+
+1. Import `https://github.com/praveenkumars99956-lab/finance` in Vercel and keep the repository root as the project root.
+2. Set frontend build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and optional RBAC variables from `frontend/.env.example`. Leave `VITE_API_URL` unset; `npm run build:vercel` sets it to `same-origin`.
+3. Set backend runtime variables: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, plus optional `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_ACCESS_TTL`, `JWT_REFRESH_TTL`, and `SYNC_MAX_BATCH`.
+4. Deploy. Add the final Vercel URL to your resume once deployed.
+
+For local services testing, run `npx vercel dev --local` from the repository root.
 
 ## Deployment (Sample)
 
