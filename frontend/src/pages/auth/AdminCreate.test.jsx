@@ -42,6 +42,9 @@ function fillForm() {
   fireEvent.change(screen.getByLabelText('email'), {
     target: { value: 'ravi@example.com' }
   })
+  fireEvent.change(screen.getByLabelText('mobileNumber'), {
+    target: { value: '9876543210' }
+  })
   fireEvent.change(screen.getByLabelText('password'), {
     target: { value: 'password123' }
   })
