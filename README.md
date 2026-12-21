@@ -131,22 +131,24 @@ After migrations:
 
 The repository root `vercel.json` defines one Vercel project with two services:
 
-- `backend` — Express API under `backend/`. It stays **internal**; the browser does not call it directly.
-- `frontend` — Vite SPA under `frontend/`. It is the only public service and also contains the `/api/*` proxy function.
+- `backend` — Express API under `backend/`, served publicly at `/api/*`.
+- `frontend` — Vite SPA under `frontend/`, served at every other path.
 
 Public routing:
 
-- `/api/*` → `frontend/api/[...path].js`
+- `/api/*` → the `backend` service
 - everything else → the Vite SPA
 
-The frontend proxy calls the backend through the injected `BACKEND_URL` service binding. Do not set `BACKEND_URL` yourself; Vercel injects it at runtime.
+The browser calls `/api/*` on the same origin, so no hardcoded API host or CORS origin is needed. `VITE_API_URL=same-origin` makes the SPA use those same-origin routes.
+
+**Live demo:** https://finance-weld-three.vercel.app
 
 To deploy:
 
 1. Import `https://github.com/praveenkumars99956-lab/finance` in Vercel and keep the repository root as the project root.
-2. Set frontend build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and optional RBAC variables from `frontend/.env.example`. Leave `VITE_API_URL` unset; `npm run build:vercel` sets it to `same-origin`.
+2. Set frontend build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL=same-origin`, and optional RBAC variables from `frontend/.env.example`.
 3. Set backend runtime variables: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, plus optional `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_ACCESS_TTL`, `JWT_REFRESH_TTL`, and `SYNC_MAX_BATCH`.
-4. Deploy. Add the final Vercel URL to your resume once deployed.
+4. Deploy. The production URL above is the resume link.
 
 For local services testing, run `npx vercel dev --local` from the repository root.
 
@@ -171,3 +173,5 @@ Before running, configure `deploy/.env` (see `deploy/README.md`) and apply Supab
 ## Resume Summary (Suggested)
 
 Built a role-based finance management web app (React/Vite + Supabase) with admin/agent portals, loan/collection workflows, i18n, and a feature-flagged Auto Finance module including RLS-scoped agent recovery operations, document capture, and audit-friendly status workflows.
+
+Live demo: https://finance-weld-three.vercel.app

@@ -11,17 +11,10 @@
       "framework": "vite",
       "buildCommand": "npm run build:vercel",
       "outputDirectory": "dist",
-      "functions": {
-        "api/**/*.js": {
-          "maxDuration": 30
-        }
-      },
-      "bindings": [
+      "rewrites": [
         {
-          "type": "service",
-          "service": "backend",
-          "format": "url",
-          "env": "BACKEND_URL"
+          "source": "/(.*)",
+          "destination": "/index.html"
         }
       ]
     }
@@ -30,7 +23,7 @@
     {
       "source": "/api/(.*)",
       "destination": {
-        "service": "frontend"
+        "service": "backend"
       }
     },
     {
